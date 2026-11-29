@@ -849,20 +849,54 @@ if (sharedPanel) {
   let sharedViewerBlob = null;
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
-  // Use the same proven share helper as the private reference viewer.
-  // It creates the File and calls navigator.share synchronously from this tap.
+  // Shared viewer has its own scoped share handler. The private viewer's
+  // helper is inside a separate block and is not visible here.
+  function sharedShareFileType(blob, fileName, mimeType) {
+    const name = String(fileName || "reference");
+    const known = mimeType || blob.type || "";
+    const pdf = /^application\\/pdf$/i.test(known) || /\\.pdf$/i.test(name);
+    const type = pdf ? "application/pdf" :
+      known && known !== "application/octet-stream" ? known :
+      /\\.(png)$/i.test(name) ? "image/png" :
+      /\\.(jpe?g)$/i.test(name) ? "image/jpeg" :
+      /\\.(txt)$/i.test(name) ? "text/plain" : "application/octet-stream";
+    return { type, name: pdf && !/\\.pdf$/i.test(name) ? name + ".pdf" : name };
+  }
+  async function sharedShareReferenceFile(blob, fileName, mimeType) {
+    const info = sharedShareFileType(blob, fileName, mimeType);
+    if (!navigator.share) {
+      sharedSay("This browser does not provide Android file sharing. Open Van Stock Pro in Chrome and try Share again.", "error");
+      return;
+    }
+    try {
+      // Construct the File and invoke the native share sheet directly in the
+      // click handler's user activation; do not await anything beforehand.
+      const file = new File([blob], info.name, { type: info.type, lastModified: Date.now() });
+      if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
+        sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome and try again.", "error");
+        return;
+      }
+      await navigator.share({ files: [file] });
+      sharedSay("Android share menu opened.", "success");
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        const policy = document.permissionsPolicy || document.featurePolicy;
+        const allowed = policy && typeof policy.allowsFeature === "function" ? policy.allowsFeature("web-share") : null;
+        const context = !window.isSecureContext ? " Page is not in a secure context." :
+          window.top !== window.self ? " Page is embedded in a frame." :
+          allowed === false ? " The browser permission policy blocks web-share." : "";
+        sharedSay("Android sharing failed (" + (error.name || "Error") + "): " +
+          (error.message || "Unknown sharing error") + "." + context, "error");
+      }
+    }
+  }
   document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", event => {
     event.preventDefault();
     if (!sharedViewerBlob) {
-      sharedViewerShareMessage("Share could not start: the document data is not loaded. Close and reopen the file.");
+      sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error");
       return;
     }
-    void shareReferenceFile(
-      sharedViewerBlob,
-      sharedViewerFileName,
-      sharedViewerMime,
-      sharedViewerShareMessage
-    );
+    void sharedShareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime);
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
