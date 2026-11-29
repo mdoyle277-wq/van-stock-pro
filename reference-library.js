@@ -887,7 +887,8 @@ if (sharedPanel) {
       return;
     }
     // Do not await or update status before the native share call is invoked.
-    void sharedShareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime)
+    // Use the exact same proven share function as Private Reference.
+    void shareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime, sharedSay)
       .catch(error => sharedSay("Share failed (" + (error.name || "Error") + "): " + (error.message || "Unknown error"), "error"));
   });
   function sharedCloseViewer() {
