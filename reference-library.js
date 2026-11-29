@@ -850,58 +850,37 @@ if (sharedPanel) {
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
   let sharedViewerShareFile = null;
-  // Invoke Android's native share API directly in the trusted tap handler.
-  // The File is prepared while the document opens, so no async work can consume
-  // Chrome's transient user activation before navigator.share() is called.
+  function sharedViewerShareMessage(message, kind = "error") {
+    sharedViewerNotice.hidden = false;
+    sharedViewerNotice.textContent = message;
+    sharedViewerNotice.dataset.kind = kind;
+  }
+  function sharedViewerFallbackDownload(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url; link.download = file.name;
+    document.body.append(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  // Keep feedback inside the open viewer and invoke share in the trusted tap.
   document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", event => {
-    event.preventDefault();
+    event.preventDefault(); event.stopPropagation();
     const file = sharedViewerShareFile;
-    if (!file) {
-      sharedSay("Share could not start: the document is not ready. Close and reopen it.", "error");
-      return;
-    }
-    if (!navigator.share) {
-      sharedSay("This browser does not support Android sharing. Open this page in Chrome.", "error");
-      return;
-    }
+    if (!file) { sharedViewerShareMessage("Document is not ready. Close and reopen it."); return; }
+    if (typeof navigator.share !== "function") { sharedViewerShareMessage("Android sharing is unavailable. Downloading the file instead…"); sharedViewerFallbackDownload(file); return; }
     const payload = { files: [file] };
-    if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) {
-      sharedSay("This browser cannot share this file directly. Downloading it so you can share it from Android Downloads…", "error");
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = file.name;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-      return;
-    }
+    if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) { sharedViewerShareMessage("This browser cannot attach this file. Downloading it instead…"); sharedViewerFallbackDownload(file); return; }
     try {
-      // Do not await, update status, or perform any other async work first.
-      const shareResult = navigator.share(payload);
-      Promise.resolve(shareResult).then(() => {
-        sharedSay("Android share menu opened.", "success");
-      }).catch(error => {
-        if (error.name === "AbortError") return;
-        if (error.name === "NotAllowedError") {
-          sharedSay("Chrome blocked the share sheet. Downloading the file instead; open it from Downloads and use Android Share.", "error");
-          const url = URL.createObjectURL(file);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = file.name;
-          document.body.append(link);
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-          return;
-        }
-        sharedSay("Share failed (" + (error.name || "Error") + "): " +
-          (error.message || "Unknown sharing error"), "error");
+      const result = navigator.share(payload);
+      sharedViewerShareMessage("Opening Android sharing…", "success");
+      Promise.resolve(result).then(() => sharedViewerShareMessage("Android share menu opened.", "success")).catch(error => {
+        if (error?.name === "AbortError") { sharedViewerShareMessage("Sharing cancelled.", "success"); return; }
+        sharedViewerShareMessage("Chrome blocked sharing (" + (error?.name || "Error") + "). Downloading the file instead…");
+        sharedViewerFallbackDownload(file);
       });
     } catch (error) {
-      sharedSay("Share failed (" + (error.name || "Error") + "): " +
-        (error.message || "Unknown sharing error"), "error");
+      sharedViewerShareMessage("Chrome blocked sharing (" + (error?.name || "Error") + "). Downloading the file instead…");
+      sharedViewerFallbackDownload(file);
     }
   });
   function sharedCloseViewer() {
