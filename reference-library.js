@@ -427,16 +427,24 @@ if (panel) {
       report("Android share menu opened.", "success");
     } catch (error) {
       if (error.name !== "AbortError") {
-        const reason = error.message || "Unknown sharing error";
-        report("Android sharing failed: " + reason + ". Try opening Van Stock Pro in Chrome.", "error");
+        const policy = document.permissionsPolicy || document.featurePolicy;
+        const webShareAllowed = policy && typeof policy.allowsFeature === "function"
+          ? policy.allowsFeature("web-share") : null;
+        const context = !window.isSecureContext ? " Page is not in a secure context." :
+          window.top !== window.self ? " Page is embedded in a frame." :
+          webShareAllowed === false ? " The browser permission policy blocks web-share." : "";
+        report("Android sharing failed (" + (error.name || "Error") + "): " +
+          (error.message || "Unknown sharing error") + "." + context, "error");
       }
     }
   }
   el("privateReferenceViewerShare")?.addEventListener("click", () => {
     if (!privateViewerBlob) { say("Share could not start: the document data is not loaded. Close and reopen the file.", "error"); return; }
-    say("Preparing Android share…", "info");
+    // Do not update the status or await anything before navigator.share().
+    // Chrome for Android can revoke the tap's transient user activation if
+    // any asynchronous work runs first.
     void shareReferenceFile(privateViewerBlob, privateViewerFileName, privateViewerMime, say)
-      .catch(error => say("Share failed: " + (error.message || "Unknown error"), "error"));
+      .catch(error => say("Share failed (" + (error.name || "Error") + "): " + (error.message || "Unknown error"), "error"));
   });
   function closePrivateViewer() {
     privateViewer.hidden = true;
