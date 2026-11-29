@@ -841,35 +841,54 @@ if (sharedPanel) {
   let sharedViewerBlob = null;
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
-  async function shareSharedReference() {
-    if (!sharedViewerBlob) return;
-    const info = sharedShareFileType(sharedViewerBlob, sharedViewerFileName, sharedViewerMime);
-    if (!navigator.share) {
-      sharedSay("This browser does not provide Android file sharing. Open Van Stock Pro in Chrome and try Share again.", "error");
+  let sharedViewerShareFile = null;
+  const sharedViewerShareButton = document.getElementById("sharedReferenceViewerShare");
+  // Prepare the shareable File while opening the document, not during the
+  // button tap. The tap handler can then call navigator.share immediately.
+  sharedViewerShareButton?.addEventListener("click", () => {
+    if (!sharedViewerShareFile) {
+      sharedSay("Share could not start: the document is not ready. Close and reopen it.", "error");
       return;
     }
-    try {
-      // Do not await file conversion before navigator.share: Android Chrome
-      // can discard the tap's transient user activation during that delay.
-      const file = new File([sharedViewerBlob], info.name, { type: info.type, lastModified: Date.now() });
-      if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
-        sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome (not the installed app shortcut) and try again.", "error");
-        return;
-      }
-      await navigator.share({ files: [file] });
-      sharedSay("Android share menu opened.", "success");
-    } catch (error) {
-      if (error.name !== "AbortError") sharedSay("Android sharing failed: " + (error.message || "Unknown sharing error") + ". Try opening Van Stock Pro in Chrome.", "error");
+    if (!navigator.share) {
+      sharedSay("File sharing is not available in this browser context.", "error");
+      return;
     }
-  }
-  document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", () => {
-    if (!sharedViewerBlob) { sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error"); return; }
-    sharedSay("Preparing Android share…", "info");
-    void shareSharedReference().catch(error => sharedSay("Share failed: " + (error.message || "Unknown error"), "error"));
+    if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [sharedViewerShareFile] })) {
+      sharedSay("Chrome reports that this file cannot be shared from this page. Try Download as a temporary workaround.", "error");
+      return;
+    }
+    // Important: invoke the native share sheet directly in the trusted click
+    // event. No async helper, status update, conversion, or await beforehand.
+    let sharePromise;
+    try {
+      sharePromise = navigator.share({
+        files: [sharedViewerShareFile],
+        title: sharedViewerFileName
+      });
+    } catch (error) {
+      sharedSay("Android sharing was blocked (" + (error.name || "Error") + "): " + (error.message || "Permission denied"), "error");
+      return;
+    }
+    Promise.resolve(sharePromise).then(() => {
+      sharedSay("Android share menu opened.", "success");
+    }).catch(error => {
+      if (error.name !== "AbortError") {
+        const policy = document.permissionsPolicy || document.featurePolicy;
+        const webShareAllowed = policy && typeof policy.allowsFeature === "function"
+          ? policy.allowsFeature("web-share") : null;
+        const context = !window.isSecureContext ? " This page is not in a secure browser context." :
+          window.top !== window.self ? " The app is inside an embedded frame." :
+          webShareAllowed === false ? " The browser's web-share permission policy blocks this page." : "";
+        sharedSay("Android sharing failed (" + (error.name || "Error") + "): " +
+          (error.message || "Permission denied") + "." + context, "error");
+      }
+    });
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
     sharedViewerBlob = null;
+    sharedViewerShareFile = null;
     sharedViewerFrame.removeAttribute("src");
     sharedViewerFrame.hidden = false;
     sharedPdfPages.hidden = true;
@@ -894,6 +913,10 @@ if (sharedPanel) {
       sharedViewerBlob = blob;
       sharedViewerFileName = item.original_name || "reference";
       sharedViewerMime = item.mime_type || blob.type || "";
+      const shareInfo = sharedShareFileType(blob, sharedViewerFileName, sharedViewerMime);
+      sharedViewerShareFile = new File([blob], shareInfo.name, {
+        type: shareInfo.type, lastModified: Date.now()
+      });
       sharedViewerTitle.textContent = item.original_name;
       const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
       sharedViewerNotice.hidden = canPreview;
