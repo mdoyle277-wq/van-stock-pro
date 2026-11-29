@@ -849,49 +849,46 @@ if (sharedPanel) {
   let sharedViewerBlob = null;
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
-  let sharedViewerShareFile = null;
-  const sharedViewerShareButton = document.getElementById("sharedReferenceViewerShare");
-  // Prepare the shareable File while opening the document, not during the
-  // button tap. The tap handler can then call navigator.share immediately.
-  sharedViewerShareButton?.addEventListener("click", () => {
-    if (!sharedViewerShareFile) {
-      sharedSay("Share could not start: the document is not ready. Close and reopen it.", "error");
-      return;
-    }
+  // Match the working Private Reference share flow: create the File during
+  // the trusted tap and invoke navigator.share before any asynchronous work.
+  async function sharedShareReferenceFile(blob, fileName, mimeType) {
+    const info = sharedShareFileType(blob, fileName, mimeType);
     if (!navigator.share) {
-      sharedSay("File sharing is not available in this browser context.", "error");
+      sharedSay("This browser does not provide Android file sharing. Open Van Stock Pro in Chrome and try Share again.", "error");
       return;
     }
-    if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [sharedViewerShareFile] })) {
-      sharedSay("Chrome reports that this file cannot be shared from this page. Try Download as a temporary workaround.", "error");
-      return;
-    }
-    // Important: invoke the native share sheet directly in the trusted click
-    // event. No async helper, status update, conversion, or await beforehand.
-    let sharePromise;
     try {
-      sharePromise = navigator.share({
-        files: [sharedViewerShareFile],
-        title: sharedViewerFileName
+      const file = new File([blob], info.name, {
+        type: info.type,
+        lastModified: Date.now()
       });
-    } catch (error) {
-      sharedSay("Android sharing was blocked (" + (error.name || "Error") + "): " + (error.message || "Permission denied"), "error");
-      return;
-    }
-    Promise.resolve(sharePromise).then(() => {
+      if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
+        sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome (not the installed app shortcut) and try again.", "error");
+        return;
+      }
+      await navigator.share({ files: [file] });
       sharedSay("Android share menu opened.", "success");
-    }).catch(error => {
+    } catch (error) {
       if (error.name !== "AbortError") {
         const policy = document.permissionsPolicy || document.featurePolicy;
         const webShareAllowed = policy && typeof policy.allowsFeature === "function"
           ? policy.allowsFeature("web-share") : null;
-        const context = !window.isSecureContext ? " This page is not in a secure browser context." :
-          window.top !== window.self ? " The app is inside an embedded frame." :
-          webShareAllowed === false ? " The browser's web-share permission policy blocks this page." : "";
+        const context = !window.isSecureContext ? " Page is not in a secure context." :
+          window.top !== window.self ? " Page is embedded in a frame." :
+          webShareAllowed === false ? " The browser permission policy blocks web-share." : "";
         sharedSay("Android sharing failed (" + (error.name || "Error") + "): " +
-          (error.message || "Permission denied") + "." + context, "error");
+          (error.message || "Unknown sharing error") + "." + context, "error");
       }
-    });
+    }
+  }
+  document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", () => {
+    if (!sharedViewerBlob) {
+      sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error");
+      return;
+    }
+    // Do not await or update status before the native share call is invoked.
+    void sharedShareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime)
+      .catch(error => sharedSay("Share failed (" + (error.name || "Error") + "): " + (error.message || "Unknown error"), "error"));
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
