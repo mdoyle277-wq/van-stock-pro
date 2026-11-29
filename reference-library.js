@@ -412,11 +412,10 @@ if (panel) {
       return;
     }
     try {
-      // Rebuild the payload from raw bytes. Some Android WebView builds reject
-      // a File wrapping an IndexedDB/Supabase Blob as "Invalid share data".
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const cleanBlob = new Blob([bytes], { type: info.type });
-      const file = new File([cleanBlob], info.name, {
+      // Build the File synchronously and invoke navigator.share before any
+      // await. Chrome for Android requires the native share call to retain
+      // the transient user activation from the Share button tap.
+      const file = new File([blob], info.name, {
         type: info.type,
         lastModified: Date.now()
       });
@@ -850,9 +849,9 @@ if (sharedPanel) {
       return;
     }
     try {
-      const bytes = new Uint8Array(await sharedViewerBlob.arrayBuffer());
-      const cleanBlob = new Blob([bytes], { type: info.type });
-      const file = new File([cleanBlob], info.name, { type: info.type, lastModified: Date.now() });
+      // Do not await file conversion before navigator.share: Android Chrome
+      // can discard the tap's transient user activation during that delay.
+      const file = new File([sharedViewerBlob], info.name, { type: info.type, lastModified: Date.now() });
       if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
         sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome (not the installed app shortcut) and try again.", "error");
         return;
