@@ -854,13 +854,13 @@ if (sharedPanel) {
   function sharedShareFileType(blob, fileName, mimeType) {
     const name = String(fileName || "reference");
     const known = mimeType || blob.type || "";
-    const pdf = /^application\\/pdf$/i.test(known) || /\\.pdf$/i.test(name);
+    const pdf = /^application\/pdf$/i.test(known) || /\.pdf$/i.test(name);
     const type = pdf ? "application/pdf" :
       known && known !== "application/octet-stream" ? known :
-      /\\.(png)$/i.test(name) ? "image/png" :
-      /\\.(jpe?g)$/i.test(name) ? "image/jpeg" :
-      /\\.(txt)$/i.test(name) ? "text/plain" : "application/octet-stream";
-    return { type, name: pdf && !/\\.pdf$/i.test(name) ? name + ".pdf" : name };
+      /\.(png)$/i.test(name) ? "image/png" :
+      /\.(jpe?g)$/i.test(name) ? "image/jpeg" :
+      /\.(txt)$/i.test(name) ? "text/plain" : "application/octet-stream";
+    return { type, name: pdf && !/\.pdf$/i.test(name) ? name + ".pdf" : name };
   }
   async function sharedShareReferenceFile(blob, fileName, mimeType) {
     const info = sharedShareFileType(blob, fileName, mimeType);
