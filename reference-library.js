@@ -887,57 +887,44 @@ if (sharedPanel) {
     try {
       sharedSay("Opening " + item.original_name + "…");
       const blob = await sharedGetBlob(item);
-      // Ordinary member accounts get an in-app preview with a clear Close control.
-      // Owner/Admins retain the existing separate-tab behaviour.
-      if (!sharedCanManage) {
-        if (sharedViewerUrl) URL.revokeObjectURL(sharedViewerUrl);
-        sharedViewerUrl = URL.createObjectURL(blob);
-        sharedViewerBlob = blob;
-        sharedViewerFileName = item.original_name || "reference";
-        sharedViewerMime = item.mime_type || blob.type || "";
-        sharedViewerTitle.textContent = item.original_name;
-        const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
-        sharedViewerNotice.hidden = canPreview;
-        sharedViewerNotice.textContent = canPreview
-          ? ""
-          : "This file type may not preview in your browser. Close this preview and ask an Owner/Admin for an alternative format.";
-        const isPdf = /^application\/pdf$/i.test(item.mime_type || "") || /\.pdf$/i.test(item.original_name || "");
-        sharedViewer.hidden = false;
-        if (isPdf) {
-          // Render every PDF page ourselves at the available phone width.
-          // This avoids Android's built-in PDF viewer ignoring fit-to-page hints.
-          sharedViewerFrame.hidden = true;
-          sharedImageWrap.hidden = true;
-          sharedImage.removeAttribute("src");
-          sharedPdfPages.hidden = false;
-          await sharedRenderPdf(blob);
-        } else if (/^image\//i.test(item.mime_type || "") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(item.original_name || "")) {
-          // Use a contained image element instead of the browser's native image
-          // document, which can open at natural size and crop on mobile screens.
-          sharedViewerFrame.hidden = true;
-          sharedPdfPages.hidden = true;
-          sharedPdfPages.replaceChildren();
-          sharedImageWrap.hidden = false;
-          sharedImage.src = sharedViewerUrl;
-          sharedImage.alt = item.original_name || "Reference image";
-        } else {
-          sharedPdfPages.hidden = true;
-          sharedPdfPages.replaceChildren();
-          sharedImageWrap.hidden = true;
-          sharedImage.removeAttribute("src");
-          sharedViewerFrame.hidden = false;
-          sharedViewerFrame.src = canPreview ? sharedViewerUrl : "about:blank";
-        }
-        sharedSay("Reference opened.", "success");
-        return;
+      // All accounts, including Owners/Admins, use the same in-app viewer.
+      // This keeps Share and Close available consistently; Admin Download
+      // remains a separate action in the library list.
+      if (sharedViewerUrl) URL.revokeObjectURL(sharedViewerUrl);
+      sharedViewerUrl = URL.createObjectURL(blob);
+      sharedViewerBlob = blob;
+      sharedViewerFileName = item.original_name || "reference";
+      sharedViewerMime = item.mime_type || blob.type || "";
+      sharedViewerTitle.textContent = item.original_name;
+      const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
+      sharedViewerNotice.hidden = canPreview;
+      sharedViewerNotice.textContent = canPreview
+        ? ""
+        : "This file type may not preview in your browser. Close this preview and ask an Owner/Admin for an alternative format.";
+      const isPdf = /^application\/pdf$/i.test(item.mime_type || "") || /\.pdf$/i.test(item.original_name || "");
+      sharedViewer.hidden = false;
+      if (isPdf) {
+        // Render every PDF page ourselves at the available phone width.
+        sharedViewerFrame.hidden = true;
+        sharedImageWrap.hidden = true;
+        sharedImage.removeAttribute("src");
+        sharedPdfPages.hidden = false;
+        await sharedRenderPdf(blob);
+      } else if (/^image\//i.test(item.mime_type || "") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(item.original_name || "")) {
+        sharedViewerFrame.hidden = true;
+        sharedPdfPages.hidden = true;
+        sharedPdfPages.replaceChildren();
+        sharedImageWrap.hidden = false;
+        sharedImage.src = sharedViewerUrl;
+        sharedImage.alt = item.original_name || "Reference image";
+      } else {
+        sharedPdfPages.hidden = true;
+        sharedPdfPages.replaceChildren();
+        sharedImageWrap.hidden = true;
+        sharedImage.removeAttribute("src");
+        sharedViewerFrame.hidden = false;
+        sharedViewerFrame.src = canPreview ? sharedViewerUrl : "about:blank";
       }
-      const url = URL.createObjectURL(blob);
-      const opened = window.open(url, "_blank", "noopener");
-      if (!opened) {
-        const link = document.createElement("a");
-        link.href = url; link.download = item.original_name; link.click();
-      }
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
       sharedSay("Reference opened.", "success");
     } catch (error) { sharedSay("Could not open file: " + (error.message || "Unknown error"), "error"); }
   }
