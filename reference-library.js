@@ -67,14 +67,59 @@ if (panel) {
   function isInCurrentFolder(path) {
     return String(path || "") === currentFolder;
   }
+  // Match legacy local/cloud records that were created with different IDs.
+  // Only merge an exact one-to-one filename/folder/type/size match; ambiguous
+  // matches remain separate so genuinely different documents are never hidden.
+  function documentMatchKey(item) {
+    return JSON.stringify([
+      item.item_type || "file",
+      String(item.folder_path || "").toLowerCase(),
+      String(item.original_name || "").trim().toLowerCase(),
+      String(item.mime_type || "").toLowerCase(),
+      Number(item.file_size || item.blob?.size || 0)
+    ]);
+  }
+  function cloudMatchForLocal(item) {
+    const exact = cloudItems.find(cloud => cloud.id === item.id);
+    if (exact) return exact;
+    const key = documentMatchKey(item);
+    const localMatches = localItems.filter(local => documentMatchKey(local) === key);
+    const cloudMatches = cloudItems.filter(cloud => documentMatchKey(cloud) === key);
+    return localMatches.length === 1 && cloudMatches.length === 1 ? cloudMatches[0] : null;
+  }
   function mergedItems() {
-    const map = new Map();
-    localItems.forEach(item => map.set(item.id, { ...item, local: true, cloud: item.storage_mode === "both" }));
-    cloudItems.forEach(item => {
-      const old = map.get(item.id);
-      map.set(item.id, { ...(old || {}), ...item, local: !!old, cloud: true, blob: old?.blob });
-    });
-    return [...map.values()].filter(item => isInCurrentFolder(item.folder_path))
+    const result = [];
+    const usedCloudIds = new Set();
+    for (const local of localItems) {
+      const cloud = cloudMatchForLocal(local);
+      if (cloud) usedCloudIds.add(cloud.id);
+      result.push({
+        ...local,
+        ...(cloud || {}),
+        id: local.id,
+        localId: local.id,
+        cloudId: cloud?.id || null,
+        localRecord: local,
+        cloudRecord: cloud || null,
+        local: true,
+        cloud: !!cloud,
+        blob: local.blob
+      });
+    }
+    for (const cloud of cloudItems) {
+      if (usedCloudIds.has(cloud.id)) continue;
+      result.push({
+        ...cloud,
+        id: cloud.id,
+        localId: null,
+        cloudId: cloud.id,
+        localRecord: null,
+        cloudRecord: cloud,
+        local: false,
+        cloud: true
+      });
+    }
+    return result.filter(item => isInCurrentFolder(item.folder_path))
       .filter(item => !search.value || item.original_name.toLowerCase().includes(search.value.toLowerCase()))
       .sort((a,b) => (a.item_type === b.item_type ? a.original_name.localeCompare(b.original_name) : a.item_type === "folder" ? -1 : 1));
   }
@@ -94,9 +139,8 @@ if (panel) {
   if (referenceToolbar) referenceToolbar.append(backupAllButton);
 
   function updateBackupAllButton() {
-    const cloudIds = new Set(cloudItems.map(item => item.id));
     const count = localItems.filter(item =>
-      item.item_type === "file" && !cloudIds.has(item.id)
+      item.item_type === "file" && !cloudMatchForLocal(item)
     ).length;
     backupAllButton.textContent = count ? "☁ Back up all local files (" + count + ")" : "✓ All local files backed up";
     backupAllButton.disabled = count === 0;
@@ -135,7 +179,9 @@ if (panel) {
       if (item.item_type === "folder") labels.push("Folder");
       else {
         labels.push(formatBytes(item.file_size || item.blob?.size || 0));
-        labels.push(item.cloud ? "Cloud backup" : "Local device only");
+        if (item.local) labels.push("Local copy");
+        if (item.cloud) labels.push("Cloud backup");
+        if (!item.local && !item.cloud) labels.push("Status unavailable");
       }
       meta.textContent = labels.join(" · ");
       details.append(name, meta);
@@ -261,12 +307,11 @@ if (panel) {
     }
     try {
       const snapshot = await store("readonly");
-      const cloudIds = new Set(cloudItems.map(item => item.id));
       const files = snapshot.filter(item =>
-        item.item_type === "file" && !cloudIds.has(item.id)
+        item.item_type === "file" && !cloudMatchForLocal(item)
       );
       const folders = snapshot.filter(item =>
-        item.item_type === "folder" && !cloudIds.has(item.id)
+        item.item_type === "folder" && !cloudMatchForLocal(item)
       );
       if (!files.length) {
         say("There are no local-only documents waiting for cloud backup.", "success");
@@ -502,10 +547,12 @@ if (panel) {
     const clean = safeName(name.trim());
     try {
       if (item.cloud) {
-        const { error } = await supabase.from("reference_library_items").update({ original_name: clean, updated_at: new Date().toISOString() }).eq("id", item.id).eq("owner_user_id", session.user.id);
+        const { error } = await supabase.from("reference_library_items")
+          .update({ original_name: clean, updated_at: new Date().toISOString() })
+          .eq("id", item.cloudId || item.id).eq("owner_user_id", session.user.id);
         if (error) throw error;
       }
-      const local = localItems.find(x => x.id === item.id);
+      const local = localItems.find(x => x.id === (item.localId || item.id));
       if (local) await store("readwrite", { ...local, original_name: clean });
       say("Renamed.", "success");
       await refresh();
@@ -524,10 +571,11 @@ if (panel) {
           const { error: storageError } = await supabase.storage.from(BUCKET).remove([item.storage_path]);
           if (storageError) throw storageError;
         }
-        const { error } = await supabase.from("reference_library_items").delete().eq("id", item.id).eq("owner_user_id", session.user.id);
+        const { error } = await supabase.from("reference_library_items").delete()
+          .eq("id", item.cloudId || item.id).eq("owner_user_id", session.user.id);
         if (error) throw error;
       }
-      await removeLocal(item.id);
+      if (item.local) await removeLocal(item.localId || item.id);
       say("Deleted.", "success");
       await refresh();
     } catch (error) { say("Delete failed: " + (error.message || "Unknown error"), "error"); }
