@@ -849,44 +849,24 @@ if (sharedPanel) {
   let sharedViewerBlob = null;
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
-  let sharedViewerShareFile = null;
-  function sharedViewerShareMessage(message, kind = "error") {
-    sharedViewerNotice.hidden = false;
-    sharedViewerNotice.textContent = message;
-    sharedViewerNotice.dataset.kind = kind;
-  }
-  function sharedViewerFallbackDownload(file) {
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url; link.download = file.name;
-    document.body.append(link); link.click(); link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
-  // Keep feedback inside the open viewer and invoke share in the trusted tap.
+  // Use the same proven share helper as the private reference viewer.
+  // It creates the File and calls navigator.share synchronously from this tap.
   document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", event => {
-    event.preventDefault(); event.stopPropagation();
-    const file = sharedViewerShareFile;
-    if (!file) { sharedViewerShareMessage("Document is not ready. Close and reopen it."); return; }
-    if (typeof navigator.share !== "function") { sharedViewerShareMessage("Android sharing is unavailable. Downloading the file instead…"); sharedViewerFallbackDownload(file); return; }
-    const payload = { files: [file] };
-    if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) { sharedViewerShareMessage("This browser cannot attach this file. Downloading it instead…"); sharedViewerFallbackDownload(file); return; }
-    try {
-      const result = navigator.share(payload);
-      sharedViewerShareMessage("Opening Android sharing…", "success");
-      Promise.resolve(result).then(() => sharedViewerShareMessage("Android share menu opened.", "success")).catch(error => {
-        if (error?.name === "AbortError") { sharedViewerShareMessage("Sharing cancelled.", "success"); return; }
-        sharedViewerShareMessage("Chrome blocked sharing (" + (error?.name || "Error") + "). Downloading the file instead…");
-        sharedViewerFallbackDownload(file);
-      });
-    } catch (error) {
-      sharedViewerShareMessage("Chrome blocked sharing (" + (error?.name || "Error") + "). Downloading the file instead…");
-      sharedViewerFallbackDownload(file);
+    event.preventDefault();
+    if (!sharedViewerBlob) {
+      sharedViewerShareMessage("Share could not start: the document data is not loaded. Close and reopen the file.");
+      return;
     }
+    void shareReferenceFile(
+      sharedViewerBlob,
+      sharedViewerFileName,
+      sharedViewerMime,
+      sharedViewerShareMessage
+    );
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
     sharedViewerBlob = null;
-    sharedViewerShareFile = null;
     sharedViewerFrame.removeAttribute("src");
     sharedViewerFrame.hidden = false;
     sharedPdfPages.hidden = true;
@@ -911,11 +891,6 @@ if (sharedPanel) {
       sharedViewerBlob = blob;
       sharedViewerFileName = item.original_name || "reference";
       sharedViewerMime = item.mime_type || blob.type || "";
-      const shareInfo = sharedShareFileType(blob, sharedViewerFileName, sharedViewerMime);
-      sharedViewerShareFile = new File([blob], shareInfo.name, {
-        type: shareInfo.type,
-        lastModified: Date.now()
-      });
       sharedViewerTitle.textContent = item.original_name;
       const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
       sharedViewerNotice.hidden = canPreview;
