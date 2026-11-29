@@ -333,19 +333,7 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
 <div class="home-group-items" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 12px">
 <button class="secondary" type="button" data-fire-tool="zone">Zone plan reference</button>
 <button class="secondary" type="button" id="referenceLibraryOpenTop" aria-controls="referenceLibraryPanel" aria-expanded="false" onclick="const p=document.getElementById('referenceLibraryPanel');if(p){p.hidden=false;this.setAttribute('aria-expanded','true');p.scrollIntoView({behavior:'smooth',block:'start'});}">📚 My reference folders</button>
-<button class="secondary" type="button" id="sharedReferenceLibraryOpenTop" style="display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left">
-<svg aria-hidden="true" viewBox="0 0 64 52" width="42" height="36" style="flex:0 0 42px;display:block" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M5 12H26V5H49V15H58V39H49V46H26V39H5Z"/>
-<path d="M11 12V39M18 12V39M26 12V39M26 5Q26 0 32 0Q38 0 38 5"/>
-<circle cx="5" cy="25.5" r="3.2" fill="#24344b"/><circle cx="11" cy="25.5" r="3.2" fill="#24344b"/><circle cx="18" cy="25.5" r="3.2" fill="#24344b"/>
-<path d="M26 19H34M34 19V28H43M34 28V35H49"/>
-<path d="M30 19V25M32 19V25M30 35V43M33 35V43"/>
-<path d="M49 15Q49 10 54 10Q58 10 58 15"/>
-<circle cx="49" cy="28" r="4.5"/><path d="M46 25L52 31M52 25L46 31"/>
-<path d="M27 46H34M39 43V49M42 43V49M34 46H39M42 46H49"/>
-</svg>
-<span>Wiring Reference</span>
-</button>
+
 <button class="secondary" type="button" data-fire-tool="spacing">Detector spacing guide</button>
 <button class="secondary" type="button" data-fire-tool="cable">Cable sizing reference</button>
 <button class="secondary" type="button" data-fire-tool="sounder">Sounder circuit fault finder</button>
@@ -591,7 +579,7 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
 <div class="notice">Reference guidance only. Always verify the current standard, system design, manufacturer instructions and site-specific cause-and-effect. Do not use this page as a substitute for the design, commissioning records or competent engineering judgement.</div>
 </section>
 <section class="panel" id="referenceLibraryPanel" hidden style="margin-top:16px">
-  <div class="panelhead"><div><h2>📚 My Reference Library</h2><div class="sub">Private documents for the signed-in account</div></div><div style="display:flex;align-items:center;gap:8px"><span class="pill">ACCOUNT PRIVATE</span><button type="button" class="secondary smallbtn" id="referenceLibraryClose">✕ Close panel</button></div></div>
+  <div class="panelhead"><div><h2>📚 Reference Library</h2><div class="sub">Private account folders and shared company wiring references in one place</div></div><div style="display:flex;align-items:center;gap:8px"><span class="pill">PRIVATE + SHARED</span><button type="button" class="secondary smallbtn" id="referenceLibraryClose">✕ Close panel</button></div></div>
   <div class="reference-library-toolbar">
     <select class="field" id="referenceLibraryStorage" aria-label="Storage choice">
       <option value="local">Local device only</option>
@@ -610,22 +598,9 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
   <div id="referenceLibraryList"><div class="empty">Sign in to load your private reference library.</div></div>
   <div class="notice" id="referenceLibraryStatus" role="status" aria-live="polite">Local documents stay in this browser on this device. Cloud backups are private to your account and available on your other signed-in devices.</div>
   <div class="notice">Maximum upload: 20 MB per file. Supported formats include PDF, photos, Word, Excel, PowerPoint, CSV and text. Local-only files are not included in cloud backups.</div>
-</section>
-<div id="privateReferenceViewer" class="shared-reference-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="privateReferenceViewerTitle">
-  <div class="shared-reference-viewer-card">
-    <div class="shared-reference-viewer-head">
-      <strong id="privateReferenceViewerTitle">Reference document</strong>
-      <div style="display:flex!important;flex:0 0 auto;gap:8px;align-items:center;visibility:visible!important"><button type="button" class="secondary" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:76px;min-height:44px;padding:8px 12px;align-items:center;justify-content:center" id="privateReferenceViewerShare">↗ Share</button><button type="button" class="secondary" id="privateReferenceViewerClose" aria-label="Close file viewer">✕ Close</button></div>
-    </div>
-    <div id="privateReferencePdfPages" class="shared-reference-pdf-pages" hidden aria-label="PDF pages"></div>
-    <div id="privateReferenceImageWrap" class="shared-reference-image-wrap" hidden><img id="privateReferenceImage" alt="Reference image preview"></div>
-    <iframe id="privateReferenceViewerFrame" title="Private reference document preview"></iframe>
-    <div class="notice" id="privateReferenceViewerNotice" hidden></div>
-  </div>
-</div>
-<section class="panel" id="sharedReferenceLibraryPanel" hidden style="margin-top:16px">
+<section class="panel" id="sharedReferenceLibraryPanel" style="margin-top:16px">
   <div class="panelhead">
-    <div><h2>🔌 Wiring Reference Library</h2><div class="sub">Wiring reference files shared with every signed-in account</div></div>
+    <div><h2>🔌 Shared Wiring References</h2><div class="sub">Company references visible to all signed-in accounts</div></div>
     <div style="display:flex;align-items:center;gap:8px"><span class="pill">READ ONLY FOR MEMBERS</span><button type="button" class="secondary smallbtn" id="sharedReferenceLibraryClose">✕ Close panel</button></div>
   </div>
   <div class="notice" id="sharedReferenceLibraryRoleNote">All signed-in accounts can view and download these references. Only Owners and Admins can add, rename or delete files and folders.</div>
@@ -643,6 +618,20 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
   <div id="sharedReferenceLibraryList"><div class="empty">Sign in to view shared reference files.</div></div>
   <div class="notice" id="sharedReferenceLibraryStatus" role="status" aria-live="polite">Wiring reference files are stored privately in Supabase. All signed-in accounts can view them; only Owners and Admins can manage them.</div>
 </section>
+</section>
+<div id="privateReferenceViewer" class="shared-reference-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="privateReferenceViewerTitle">
+  <div class="shared-reference-viewer-card">
+    <div class="shared-reference-viewer-head">
+      <strong id="privateReferenceViewerTitle">Reference document</strong>
+      <div style="display:flex!important;flex:0 0 auto;gap:8px;align-items:center;visibility:visible!important"><button type="button" class="secondary" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:76px;min-height:44px;padding:8px 12px;align-items:center;justify-content:center" id="privateReferenceViewerShare">↗ Share</button><button type="button" class="secondary" id="privateReferenceViewerClose" aria-label="Close file viewer">✕ Close</button></div>
+    </div>
+    <div id="privateReferencePdfPages" class="shared-reference-pdf-pages" hidden aria-label="PDF pages"></div>
+    <div id="privateReferenceImageWrap" class="shared-reference-image-wrap" hidden><img id="privateReferenceImage" alt="Reference image preview"></div>
+    <iframe id="privateReferenceViewerFrame" title="Private reference document preview"></iframe>
+    <div class="notice" id="privateReferenceViewerNotice" hidden></div>
+  </div>
+</div>
+
 
 <div id="sharedReferenceViewer" class="shared-reference-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="sharedReferenceViewerTitle">
   <div class="shared-reference-viewer-card">
