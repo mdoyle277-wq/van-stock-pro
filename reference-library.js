@@ -893,7 +893,6 @@ if (sharedPanel) {
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
     sharedViewerBlob = null;
-    sharedViewerShareFile = null;
     sharedViewerFrame.removeAttribute("src");
     sharedViewerFrame.hidden = false;
     sharedPdfPages.hidden = true;
@@ -918,10 +917,6 @@ if (sharedPanel) {
       sharedViewerBlob = blob;
       sharedViewerFileName = item.original_name || "reference";
       sharedViewerMime = item.mime_type || blob.type || "";
-      const shareInfo = sharedShareFileType(blob, sharedViewerFileName, sharedViewerMime);
-      sharedViewerShareFile = new File([blob], shareInfo.name, {
-        type: shareInfo.type, lastModified: Date.now()
-      });
       sharedViewerTitle.textContent = item.original_name;
       const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
       sharedViewerNotice.hidden = canPreview;
