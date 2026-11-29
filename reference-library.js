@@ -849,51 +849,49 @@ if (sharedPanel) {
   let sharedViewerBlob = null;
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
-  // Match the working Private Reference share flow: create the File during
-  // the trusted tap and invoke navigator.share before any asynchronous work.
-  async function sharedShareReferenceFile(blob, fileName, mimeType) {
-    const info = sharedShareFileType(blob, fileName, mimeType);
+  let sharedViewerShareFile = null;
+  function sharedReportShareError(error) {
+    if (error?.name === "AbortError") return;
+    const policy = document.permissionsPolicy || document.featurePolicy;
+    const webShareAllowed = policy && typeof policy.allowsFeature === "function"
+      ? policy.allowsFeature("web-share") : null;
+    const context = !window.isSecureContext ? " Page is not in a secure context." :
+      window.top !== window.self ? " Page is embedded in a frame." :
+      webShareAllowed === false ? " The browser permission policy blocks web-share." : "";
+    sharedSay("Android sharing failed (" + (error?.name || "Error") + "): " +
+      (error?.message || "Unknown sharing error") + "." + context, "error");
+  }
+  // Invoke the native share API directly in the trusted Share-button event.
+  // The File is prepared when the document opens, not after the tap.
+  document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", event => {
+    event.preventDefault();
+    const file = sharedViewerShareFile;
+    if (!file) {
+      sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error");
+      return;
+    }
     if (!navigator.share) {
       sharedSay("This browser does not provide Android file sharing. Open Van Stock Pro in Chrome and try Share again.", "error");
       return;
     }
-    try {
-      const file = new File([blob], info.name, {
-        type: info.type,
-        lastModified: Date.now()
-      });
-      if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
-        sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome (not the installed app shortcut) and try again.", "error");
-        return;
-      }
-      await navigator.share({ files: [file] });
-      sharedSay("Android share menu opened.", "success");
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        const policy = document.permissionsPolicy || document.featurePolicy;
-        const webShareAllowed = policy && typeof policy.allowsFeature === "function"
-          ? policy.allowsFeature("web-share") : null;
-        const context = !window.isSecureContext ? " Page is not in a secure context." :
-          window.top !== window.self ? " Page is embedded in a frame." :
-          webShareAllowed === false ? " The browser permission policy blocks web-share." : "";
-        sharedSay("Android sharing failed (" + (error.name || "Error") + "): " +
-          (error.message || "Unknown sharing error") + "." + context, "error");
-      }
-    }
-  }
-  document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", () => {
-    if (!sharedViewerBlob) {
-      sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error");
+    if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
+      sharedSay("This browser cannot attach files to Android sharing. Open Van Stock Pro in Chrome and try again.", "error");
       return;
     }
-    // Do not await or update status before the native share call is invoked.
-    // Use the exact same proven share function as Private Reference.
-    void sharedShareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime)
-      .catch(error => sharedSay("Share failed (" + (error.name || "Error") + "): " + (error.message || "Unknown error"), "error"));
+    try {
+      const result = navigator.share({ files: [file] });
+      Promise.resolve(result).then(
+        () => sharedSay("Android share menu opened.", "success"),
+        sharedReportShareError
+      );
+    } catch (error) {
+      sharedReportShareError(error);
+    }
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
     sharedViewerBlob = null;
+    sharedViewerShareFile = null;
     sharedViewerFrame.removeAttribute("src");
     sharedViewerFrame.hidden = false;
     sharedPdfPages.hidden = true;
@@ -918,6 +916,11 @@ if (sharedPanel) {
       sharedViewerBlob = blob;
       sharedViewerFileName = item.original_name || "reference";
       sharedViewerMime = item.mime_type || blob.type || "";
+      const shareInfo = sharedShareFileType(blob, sharedViewerFileName, sharedViewerMime);
+      sharedViewerShareFile = new File([blob], shareInfo.name, {
+        type: shareInfo.type,
+        lastModified: Date.now()
+      });
       sharedViewerTitle.textContent = item.original_name;
       const canPreview = /^application\/pdf$|^image\/|^text\//i.test(item.mime_type || "");
       sharedViewerNotice.hidden = canPreview;
