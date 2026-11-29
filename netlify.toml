@@ -4,4 +4,4 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Permissions-Policy = "web-share=(self)"
+    Permissions-Policy = "web-share=*"
