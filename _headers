@@ -1,2 +1,2 @@
 /*
-  Permissions-Policy: web-share=(self)
+  Permissions-Policy: web-share=(*)
