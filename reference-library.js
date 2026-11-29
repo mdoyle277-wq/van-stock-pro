@@ -850,18 +850,59 @@ if (sharedPanel) {
   let sharedViewerFileName = "reference";
   let sharedViewerMime = "";
   let sharedViewerShareFile = null;
-  // Shared wiring references use the exact same Android file-share helper
-  // as private references. The helper creates the File and invokes navigator.share
-  // synchronously from this trusted button tap.
+  // Invoke Android's native share API directly in the trusted tap handler.
+  // The File is prepared while the document opens, so no async work can consume
+  // Chrome's transient user activation before navigator.share() is called.
   document.getElementById("sharedReferenceViewerShare")?.addEventListener("click", event => {
     event.preventDefault();
-    if (!sharedViewerBlob) {
-      sharedSay("Share could not start: the document data is not loaded. Close and reopen the file.", "error");
+    const file = sharedViewerShareFile;
+    if (!file) {
+      sharedSay("Share could not start: the document is not ready. Close and reopen it.", "error");
       return;
     }
-    void shareReferenceFile(sharedViewerBlob, sharedViewerFileName, sharedViewerMime, sharedSay)
-      .catch(error => sharedSay("Share failed (" + (error.name || "Error") + "): " +
-        (error.message || "Unknown error"), "error"));
+    if (!navigator.share) {
+      sharedSay("This browser does not support Android sharing. Open this page in Chrome.", "error");
+      return;
+    }
+    const payload = { files: [file] };
+    if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) {
+      sharedSay("This browser cannot share this file directly. Downloading it so you can share it from Android Downloads…", "error");
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    try {
+      // Do not await, update status, or perform any other async work first.
+      const shareResult = navigator.share(payload);
+      Promise.resolve(shareResult).then(() => {
+        sharedSay("Android share menu opened.", "success");
+      }).catch(error => {
+        if (error.name === "AbortError") return;
+        if (error.name === "NotAllowedError") {
+          sharedSay("Chrome blocked the share sheet. Downloading the file instead; open it from Downloads and use Android Share.", "error");
+          const url = URL.createObjectURL(file);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = file.name;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+          return;
+        }
+        sharedSay("Share failed (" + (error.name || "Error") + "): " +
+          (error.message || "Unknown sharing error"), "error");
+      });
+    } catch (error) {
+      sharedSay("Share failed (" + (error.name || "Error") + "): " +
+        (error.message || "Unknown sharing error"), "error");
+    }
   });
   function sharedCloseViewer() {
     sharedViewer.hidden = true;
