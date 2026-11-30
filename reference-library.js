@@ -619,9 +619,11 @@ if (panel) {
   search.addEventListener("input", render);
   el("referenceLibraryRefresh").addEventListener("click", () => refresh().then(() => say("Library refreshed.", "success")).catch(error => say(error.message, "error")));
   el("referenceLibraryHome").addEventListener("click", () => { currentFolder = ""; render(); });
+  // Use the shared Supabase client's INITIAL_SESSION/auth events as the single
+  // source of truth. A second getSession() here can resolve with a stale null
+  // session after INITIAL_SESSION has already supplied the signed-in user.
+  // That race incorrectly resets both reference libraries to signed-out.
   supabase.auth.onAuthStateChange((_event, nextSession) => { void loadSession(nextSession); });
-  const { data } = await supabase.auth.getSession();
-  await loadSession(data.session);
 }
 
 
@@ -1059,7 +1061,8 @@ if (sharedPanel) {
     sharedRefresh().then(() => sharedSay("Shared references refreshed.", "success"))
       .catch(error => sharedSay(error.message, "error"));
   });
+  // Share the same INITIAL_SESSION/auth event stream as the main app and
+  // private library; do not issue a competing getSession() that can overwrite
+  // a newer authenticated event with a stale signed-out result.
   supabase.auth.onAuthStateChange((_event, nextSession) => { void sharedLoadSession(nextSession); });
-  const { data: sharedInitial } = await supabase.auth.getSession();
-  await sharedLoadSession(sharedInitial.session);
 }
