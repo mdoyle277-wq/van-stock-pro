@@ -1902,7 +1902,7 @@ vspRenderCategoryTiles();if(window.__VSP_CATEGORY_STORE)vspLoadCategories();rend
   ['siteVisitBatteryType','siteVisitBatteryQuantity','siteVisitBatteryInstalled','siteVisitBatteryDue','siteVisitIntruderBatteryType','siteVisitIntruderBatteryOther','siteVisitIntruderBatteryQuantity','siteVisitIntruderBatteryInstalled','siteVisitIntruderBatteryDue'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
  });
  document.getElementById('jobSiteHistoryRows')?.addEventListener('click',e=>{
-  if(e.target.closest('[data-edit-site-visit]'))showStep(0);
+  if(e.target.closest('[data-edit-site-visit]')){window.setJobWizardVisible?.(true);showStep(0);}
  });
  // The existing save routine controls disabled state and text while saving; keep the wizard wording afterwards.
  const observer=new MutationObserver(()=>{
