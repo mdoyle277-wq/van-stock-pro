@@ -1057,7 +1057,7 @@ function renderJobSiteHistory(){
   if(hasIntruderBattery)entries.push({id:v.id,systemKey:'intruder',job:v.job,site:v.siteName||v.job,system:'🔐 Intruder alarm',type:(v.intruderBatteryType==='Other'?v.intruderBatteryOther:v.intruderBatteryType)||v.intruderBatteryOther,qty:v.intruderBatteryQuantity,installed:v.intruderBatteryInstalledDate,due:v.intruderBatteryDueDate,date:v.date});
   return entries;
  }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).filter(x=>[x.job,x.site,x.type,x.system].join(' ').toLowerCase().includes(q));
- $('jobSiteBatterySummary').innerHTML=batteryEntries.map(x=>'<article class="panel" style="padding:10px"><strong>'+esc(x.site)+'</strong><div class="sub">Job reference: '+esc(x.job)+' · '+x.system+'</div><div class="notice" style="margin:6px 0 0"><strong>'+esc(x.type||'Battery type not recorded')+'</strong><div>'+[x.qty!==''&&x.qty!=null?'Quantity: '+esc(x.qty):'Quantity not recorded',x.installed?'Fitted: '+esc(siteVisitDate(x.installed)):'Fitted date not recorded',x.due?'Replacement due: '+esc(siteVisitDate(x.due)):'Replacement date not recorded'].join(' · ')+'</div></div></article>').join('');
+ $('jobSiteBatterySummary').innerHTML=batteryEntries.map(x=>'<article class="panel" style="padding:10px"><strong>'+esc(x.site)+'</strong><div class="sub">Job reference: '+esc(x.job)+' · '+x.system+'</div><div class="notice" style="margin:6px 0 0"><strong>'+esc(x.type||'Battery type not recorded')+'</strong><div>'+[x.qty!==''&&x.qty!=null?'Quantity: '+esc(x.qty):'Quantity not recorded',x.installed?'Fitted: '+esc(siteVisitDate(x.installed)):'Fitted date not recorded',x.due?'Replacement due: '+esc(siteVisitDate(x.due)):'Replacement date not recorded'].join(' · ')+'</div></div><div class="actions" style="margin-top:8px"><button type="button" class="smallbtn secondary" data-edit-site-battery=""+esc(x.id)+"" data-battery-system=""+x.systemKey+"">Edit battery</button></div></article>').join('');
  $('jobSiteBatteryEmpty').hidden=batteryEntries.length>0;
  $('jobSiteHistoryRows').innerHTML=rows.map(g=>{
   const visits=g.visits.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
@@ -1343,11 +1343,27 @@ window.deleteJobUsageRecord=async function(id,button){
   toast('Delete failed. Stock was not changed.');
  }
 };
-// Battery records are managed from the site visit record; no delete control is shown in this summary.
+// Battery records are managed from their linked site visit record; editing preserves the rest of the visit.
 
 $('siteBatteryFitted').value=new Date().toISOString().slice(0,10);
 $('siteVisitRef').addEventListener('input',()=>{$('siteBatteryJobRef').value=$('siteVisitRef').value});
 $('siteBatteryJobRef').addEventListener('input',()=>{if(!$('siteVisitRef').value.trim())$('siteVisitRef').value=$('siteBatteryJobRef').value.trim()});
+let editingSiteBatteryId=null;
+$('jobSiteBatterySummary').addEventListener('click',e=>{
+ const button=e.target.closest('[data-edit-site-battery]');if(!button)return;
+ const id=button.getAttribute('data-edit-site-battery'),system=button.getAttribute('data-battery-system');
+ const visit=jobSiteVisitRecords.find(v=>String(v.id)===String(id));if(!visit){$('siteBatterySaveStatus').textContent='Could not find this saved battery record. Refresh the history and try again.';return}
+ editingSiteBatteryId=id;
+ $('siteBatteryJobRef').value=visit.job||'';$('siteBatterySiteName').value=visit.siteName||'';
+ $('siteBatterySystem').value=system==='fire'?'Fire alarm':'Intruder alarm';
+ $('siteBatteryType').value=system==='fire'?(visit.batteryType||''):(visit.intruderBatteryType==='Other'?(visit.intruderBatteryOther||''):(visit.intruderBatteryType||visit.intruderBatteryOther||''));
+ $('siteBatteryQty').value=system==='fire'?(visit.batteryQuantity??''):(visit.intruderBatteryQuantity??'');
+ $('siteBatteryFitted').value=system==='fire'?(visit.batteryInstalledDate||''):(visit.intruderBatteryInstalledDate||'');
+ $('siteBatteryDue').value=system==='fire'?(visit.batteryDueDate||''):(visit.intruderBatteryDueDate||'');
+ $('saveSiteBattery').textContent='Update battery record';
+ $('siteBatterySaveStatus').textContent='Editing '+(system==='fire'?'fire alarm':'intruder alarm')+' battery record for '+(visit.job||'this site')+'. Change the details and tap Update battery record.';
+ $('siteBatterySaveStatus').scrollIntoView({behavior:'smooth',block:'center'});
+});
 $('saveSiteBattery').addEventListener('click',async()=>{
  const job=$('siteBatteryJobRef').value.trim(),type=$('siteBatteryType').value.trim(),qty=Number($('siteBatteryQty').value),fitted=$('siteBatteryFitted').value,due=$('siteBatteryDue').value,system=$('siteBatterySystem').value;
  if(!job||!type||!fitted||!due){$('siteBatterySaveStatus').textContent='Enter the job/site reference, battery type, fitted date and replacement due date.';return}
@@ -1358,14 +1374,30 @@ $('saveSiteBattery').addEventListener('click',async()=>{
  const button=$('saveSiteBattery');button.disabled=true;button.textContent='Saving…';
  try{
   const fire=system==='Fire alarm';
-  const entry={job,siteName:$('siteBatterySiteName').value.trim(),date:fitted,engineer:'',systemType:system,notes:'Battery register entry: '+type+' × '+qty+'. Fitted '+siteVisitDate(fitted)+'. Replacement due '+siteVisitDate(due)+'.',defects:'',followUp:'',batteryType:fire?type:'',batteryQuantity:fire?qty:'',batteryInstalledDate:fire?fitted:'',batteryDueDate:fire?due:'',intruderBatteryType:fire?'':type,intruderBatteryOther:fire?'':type,intruderBatteryQuantity:fire?'':qty,intruderBatteryInstalledDate:fire?'':fitted,intruderBatteryDueDate:fire?'':due};
-  const saved=await store.add(entry);jobSiteVisitRecords.unshift(saved);$('jobSiteHistorySearch').value='';renderJobSiteHistory();
-  $('siteBatterySaveStatus').textContent=saved._syncPending?'Battery record saved on this device. It will upload automatically when signal returns.':'Battery record saved for '+job+'. Add another type if required.';
+  let saved;
+  if(editingSiteBatteryId){
+   const existing=jobSiteVisitRecords.find(v=>String(v.id)===String(editingSiteBatteryId));
+   if(!existing)throw new Error('The original battery record could not be found. Refresh and try again.');
+   const patch=fire?{batteryType:type,batteryQuantity:qty,batteryInstalledDate:fitted,batteryDueDate:due}:{intruderBatteryType:type,intruderBatteryOther:type,intruderBatteryQuantity:qty,intruderBatteryInstalledDate:fitted,intruderBatteryDueDate:due};
+   const isBatteryRegister=String(existing.notes||'').startsWith('Battery register entry:');
+   const updatedEntry={...existing,...patch,job,siteName:$('siteBatterySiteName').value.trim()};
+   if(isBatteryRegister){updatedEntry.date=fitted;updatedEntry.systemType=system;updatedEntry.notes='Battery register entry: '+type+' × '+qty+'. Fitted '+siteVisitDate(fitted)+'. Replacement due '+siteVisitDate(due)+'.';}
+   saved=await store.update(editingSiteBatteryId,updatedEntry);
+   jobSiteVisitRecords=jobSiteVisitRecords.map(v=>String(v.id)===String(editingSiteBatteryId)?saved:v);
+   editingSiteBatteryId=null;
+   $('siteBatterySaveStatus').textContent='Battery record updated successfully. Other site-visit details and stock usage were left unchanged.';
+  }else{
+   const entry={job,siteName:$('siteBatterySiteName').value.trim(),date:fitted,engineer:'',systemType:system,notes:'Battery register entry: '+type+' × '+qty+'. Fitted '+siteVisitDate(fitted)+'. Replacement due '+siteVisitDate(due)+'.',defects:'',followUp:'',batteryType:fire?type:'',batteryQuantity:fire?qty:'',batteryInstalledDate:fire?fitted:'',batteryDueDate:fire?due:'',intruderBatteryType:fire?'':type,intruderBatteryOther:fire?'':type,intruderBatteryQuantity:fire?'':qty,intruderBatteryInstalledDate:fire?'':fitted,intruderBatteryDueDate:fire?'':due};
+   saved=await store.add(entry);jobSiteVisitRecords.unshift(saved);
+   $('siteBatterySaveStatus').textContent=saved._syncPending?'Battery record saved on this device. It will upload automatically when signal returns.':'Battery record saved for '+job+'. Add another type if required.';
+  }
+  $('jobSiteHistorySearch').value='';renderJobSiteHistory();
+  $('saveSiteBattery').textContent='＋ Add battery record';
   $('siteBatteryType').value='';$('siteBatteryQty').value='1';$('siteBatteryDue').value='';$('siteBatteryType').focus();
  }catch(error){$('siteBatterySaveStatus').textContent='Could not save battery record: '+(error?.message||error)}
  finally{button.disabled=false;button.textContent='＋ Add battery record'}
 });
-$('clearSiteBattery').addEventListener('click',()=>{$('siteBatteryJobRef').value='';$('siteBatterySiteName').value='';$('siteBatterySystem').value='Fire alarm';$('siteBatteryType').value='';$('siteBatteryQty').value='1';$('siteBatteryFitted').value=new Date().toISOString().slice(0,10);$('siteBatteryDue').value='';$('siteBatterySaveStatus').textContent='Enter the site and battery details, then add the record.'});
+$('clearSiteBattery').addEventListener('click',()=>{editingSiteBatteryId=null;$('saveSiteBattery').textContent='＋ Add battery record';$('siteBatteryJobRef').value='';$('siteBatterySiteName').value='';$('siteBatterySystem').value='Fire alarm';$('siteBatteryType').value='';$('siteBatteryQty').value='1';$('siteBatteryFitted').value=new Date().toISOString().slice(0,10);$('siteBatteryDue').value='';$('siteBatterySaveStatus').textContent='Enter the site and battery details, then add the record.'});
 
 let stagedJobUsage=[];
 // Keep the queued parts list directly underneath the Add item to job sheet button.
