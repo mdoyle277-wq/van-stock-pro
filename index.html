@@ -353,6 +353,7 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
 <div class="home-group-items" style="padding:10px 12px 12px;gap:9px">
 <label class="fieldlabel" for="historyJobNoteTemplateSelect">Choose a saved private template</label>
 <select class="field" id="historyJobNoteTemplateSelect"><option value="">Choose a saved template…</option></select>
+<button type="button" class="secondary" id="addHistoryJobNoteTemplate" style="width:100%;margin-top:0">＋ Add new template</button>
 <button type="button" class="secondary" id="copyHistoryJobNoteTemplate" style="width:100%;margin-top:0">Copy selected note</button>
 <div class="entryactions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%">
 <button type="button" class="secondary" id="editHistoryJobNoteTemplate">✏️ Edit selected</button>
@@ -755,6 +756,15 @@ $('homeJobNoteDropdown')?.addEventListener('toggle',()=>{if($('homeJobNoteDropdo
  $('historyJobNoteTemplateSelect')?.addEventListener('focus',loadPrivateJobNoteTemplates);
 $('jobNoteTemplatesMenu')?.addEventListener('toggle',()=>{if($('jobNoteTemplatesMenu').open)loadPrivateJobNoteTemplates()});
 
+$('addHistoryJobNoteTemplate')?.addEventListener('click',()=>{
+ $('historyJobNoteTemplateSelect').value='';
+ $('historyJobNoteTemplateName').value='';
+ $('historyJobNoteTemplateBody').value='';
+ $('saveHistoryJobNoteTemplate').textContent='Save template';
+ $('historyJobNoteTemplateEditor').hidden=false;
+ $('historyJobNoteTemplateStatus').textContent='Create a new private template for your account.';
+ $('historyJobNoteTemplateName').focus();
+});
 $('editHistoryJobNoteTemplate')?.addEventListener('click',async()=>{
  const id=$('historyJobNoteTemplateSelect')?.value;
  if(!id)return toast('Choose a template to edit first');
@@ -763,6 +773,7 @@ $('editHistoryJobNoteTemplate')?.addEventListener('click',async()=>{
   if(!item)throw new Error('Template not found. Refresh the template list and try again.');
   $('historyJobNoteTemplateName').value=item.name;
   $('historyJobNoteTemplateBody').value=item.body;
+  $('saveHistoryJobNoteTemplate').textContent='Save changes';
   $('historyJobNoteTemplateEditor').hidden=false;
   $('historyJobNoteTemplateName').focus();
  }catch(error){toast('Could not open template: '+(error?.message||error))}
@@ -771,22 +782,23 @@ $('cancelHistoryJobNoteTemplateEdit')?.addEventListener('click',()=>{
  $('historyJobNoteTemplateEditor').hidden=true;
  $('historyJobNoteTemplateName').value='';
  $('historyJobNoteTemplateBody').value='';
+ $('saveHistoryJobNoteTemplate').textContent='Save changes';
 });
 $('saveHistoryJobNoteTemplate')?.addEventListener('click',async()=>{
- const id=$('historyJobNoteTemplateSelect')?.value;
+ const id=$('historyJobNoteTemplateSelect')?.value||null;
  const name=$('historyJobNoteTemplateName').value.trim(),body=$('historyJobNoteTemplateBody').value.trim();
- if(!id)return toast('Choose a template first');
  if(!name||!body)return toast('Enter both a template name and job note');
  const button=$('saveHistoryJobNoteTemplate');button.disabled=true;
  try{
-  await window.__VSP_JOB_NOTE_TEMPLATE_STORE.save({id,name,body});
+  const savedId=await window.__VSP_JOB_NOTE_TEMPLATE_STORE.save({id,name,body});
   await loadPrivateJobNoteTemplates();
-  $('historyJobNoteTemplateSelect').value=id;
+  $('historyJobNoteTemplateSelect').value=savedId||id||'';
   $('historyJobNoteTemplateEditor').hidden=true;
-  $('historyJobNoteTemplateStatus').textContent='Template updated and saved to your account.';
+  $('historyJobNoteTemplateStatus').textContent=id?'Template updated and saved to your account.':'New private template saved to your account.';
   $('historyJobNoteTemplateName').value='';$('historyJobNoteTemplateBody').value='';
-  toast('Template updated successfully.');
- }catch(error){toast('Template was not updated: '+(error?.message||error))}
+  $('saveHistoryJobNoteTemplate').textContent='Save changes';
+  toast(id?'Template updated successfully.':'New private template saved successfully.');
+ }catch(error){toast('Template was not saved: '+(error?.message||error))}
  finally{button.disabled=false}
 });
 $('deleteHistoryJobNoteTemplate')?.addEventListener('click',async()=>{
