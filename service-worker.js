@@ -1,5 +1,5 @@
-const CACHE_NAME="van-stock-pro-offline-v32";
-const SHELL=["./","./index.html","./honeywell-descriptor.html","./honeywell-descriptor-menu.html","./cloud-auth.js","./reference-library.js?v=20261130-reference-auth-singleton-v1","./supabase-config.js"];
+const CACHE_NAME="van-stock-pro-offline-v33";
+const SHELL=["./","./index.html","./honeywell-descriptor.html","./honeywell-descriptor-menu.html","./orisec-es520-wiring.html","./cloud-auth.js","./reference-library.js?v=20261130-reference-auth-singleton-v1","./supabase-config.js"];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
