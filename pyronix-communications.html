@@ -28,12 +28,38 @@ euro76:{name:"Euro 76",fw:["V9.10ar or later – CSL guide firmware threshold","
 euro162:{name:"Euro 162",fw:["V9.10ar or later – CSL guide firmware threshold","Other / earlier – confirm with CSL and Pyronix"],cards:[["EURO-073-ARM / legacy modem options","Legacy Euro 162/280 family options; verify PCB and part number"],["CSL serial RS232","CSL publishes Euro 76 / 162 RS232 guide; minimum firmware threshold applies to the documented route"]],csl:"Use the CSL Euro 76 / 162 panel guide for the supported serial route. Confirm exact cable and firmware before connection.",steps:["Confirm firmware against the CSL Euro 76 / 162 guide.","Select the matching Euro 162 panel profile in CSL My Base.","Use the dedicated serial connector and correct CSL cable; isolate power before connection.","Program ARC account, format and event reporting using ARC-issued details.","Test all required events and restores with the ARC."]},
 euro280:{name:"Euro 280",fw:["Record full firmware / PCB revision"],cards:[["Legacy Euro 280 modem options","Check exact Euro 280 manual and part-number compatibility"],["FPRS232 interface","CSL's Euro 280 RS232 guide identifies the FPRS232 module for this serial connection"],["CSL dial capture","Use the Euro 280-specific CSL guide and correct MCM/line interface"]],csl:"CSL publishes a dedicated Euro 280 RS232 guide identifying the FPRS232 module. Do not substitute the Euro 46/Enforcer serial lead.",steps:["Confirm the Euro 280 PCB and firmware against the CSL Euro 280 guide.","Fit the FPRS232 module only as described by the product and panel manuals.","Select the Euro 280 profile in CSL My Base where available.","Connect the documented serial cable / interface and program ARC details as instructed.","If using dial capture, use the Euro 280-specific CSL line connection and programming instructions.","Complete ARC alarm, restore, fault and path tests."]}
 };
+window.__VSP_COMM_MODULES = panels;
 const panel=document.getElementById("commPanel"),fw=document.getElementById("commFirmware"),out=document.getElementById("commResult");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function render(){const d=panels[panel.value];fw.innerHTML=d.fw.map(x=>'<option>'+esc(x)+'</option>').join("");out.innerHTML='<h3>'+esc(d.name)+' – compatible communication options</h3><p><span class="tag">Selected firmware: '+esc(fw.value)+'</span></p><table><tr><th>Module / route</th><th>Compatibility note</th></tr>'+d.cards.map(x=>'<tr><td><strong>'+esc(x[0])+'</strong></td><td>'+esc(x[1])+'</td></tr>').join("")+'</table><h3>CSL connection guidance</h3><p>'+esc(d.csl)+'</p><h3>Programming steps</h3><ol>'+d.steps.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol><p class="small muted">Firmware dropdown is a selection aid, not an electronic compatibility check. If your exact suffix is not listed, stop and check the current manufacturer/CSL compatibility document before fitting. Never assume an unsupported card is compatible.</p>';}
 panel.addEventListener("change",render);fw.addEventListener("change",()=>{const d=panels[panel.value];out.querySelector(".tag").textContent="Selected firmware: "+fw.value;});render();
 })();
 </script>
+
+<section class="card" id="engineer-notes">
+<h2>Personal engineer notes</h2>
+<p class="muted">Private to your signed-in Van Stock Pro account. Notes are kept separately for each panel, firmware and communication card.</p>
+<div class="grid">
+<label class="tile">Panel<select id="notePanel" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)"></select></label>
+<label class="tile">Firmware<select id="noteFirmware" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)"></select></label>
+<label class="tile">Communication card / CSL route<select id="noteModule" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)"></select></label>
+</div>
+<div class="tile" style="margin-top:12px">
+<label for="noteTitle"><strong>Reference title</strong></label>
+<input id="noteTitle" maxlength="100" placeholder="e.g. DIGI-4G APN setup" style="display:block;width:100%;margin-top:7px;padding:11px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)">
+<label for="noteBody" style="display:block;margin-top:12px"><strong>Engineer notes</strong></label>
+<textarea id="noteBody" rows="5" maxlength="10000" placeholder="Add wiring tips, menu shortcuts, firmware differences, faults found or useful solutions..." style="display:block;width:100%;margin-top:7px;padding:11px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line);font:inherit;resize:vertical"></textarea>
+<div class="grid" style="margin-top:10px">
+<button id="saveEngineerNote" type="button">Save note</button>
+<button id="cancelEngineerNote" type="button" class="pill" style="cursor:pointer">Clear / cancel edit</button>
+</div>
+<p id="engineerNotesStatus" class="small muted" role="status" aria-live="polite">Checking your Van Stock Pro sign-in…</p>
+</div>
+<h3>Saved notes for this card</h3>
+<div id="engineerNotesList" class="grid"><p class="muted small">Sign in to load your private notes.</p></div>
+<p class="small muted">Notes are account-private and stored in Supabase with row-level security. Do not store passwords, SIM PINs or ARC credentials here.</p>
+</section>
+
 <div class="card warn"><strong>Important – identify the exact panel and communicator first.</strong><p>Pyronix card compatibility changes by panel model, PCB/firmware generation and card suffix. CSL menus and cables also change by product/firmware. This guide gives verified connection methods and example programming paths; it is not a substitute for the current panel, communicator and ARC instructions. Do not connect a card or serial lead while powered.</p></div>
 <div class="card toc"><h2>Quick navigation</h2><a href="#identify">1. Identify the panel and card</a><a href="#cards">2. Pyronix communication cards</a><a href="#fit">3. Fitting and wiring plug-on cards</a><a href="#csl">4. CSL DigiAir / DualCom / GradeShift</a><a href="#serial">5. CSL serial RS232 connection</a><a href="#dial">6. Dial capture connection</a><a href="#outputs">7. Hard-wired trigger inputs</a><a href="#program">8. Programming and commissioning</a><a href="#faults">9. Fault finding</a></div>
 <section id="identify" class="card"><h2>1. Identify the panel and card</h2>
@@ -140,4 +166,112 @@ models use different input blocks and trigger electrical characteristics.</pre><
 <section id="program" class="card"><h2>8. Programming and commissioning checklist</h2><h3>Panel / ARC settings</h3><ul><li>Confirm ARC account number, receiver telephone/IP destination and reporting format (SIA, Contact ID or Fast Format) with the ARC.</li><li>Enable only the required ARC path(s); set area/account mapping and event groups as agreed.</li><li>Set test transmission interval and reporting supervision to ARC requirements.</li><li>For IP cards, enter network settings and confirm cloud / ARC registration. For cellular, verify SIM activation, APN if required, signal and roaming permissions.</li><li>For serial, select the correct CSL panel profile and confirm the panel/communicator firmware minimums.</li><li>For dial capture, confirm the correct line interface, ARC number/account and format. Ensure the communicator is not being presented with a dead or unsuitable PSTN line.</li><li>For output triggering, label each trigger, confirm polarity and program corresponding CSL input event types.</li></ul><h3>Live tests – with ARC on test</h3><ul><li>Intruder alarm and restore.</li><li>Set / unset events if commissioned.</li><li>Tamper, mains fail and battery fault where configured.</li><li>Communication path failure and restore; verify fault indication and reporting.</li><li>Confirm primary and secondary path operation independently on dual-path units.</li><li>Confirm test call / polling and ARC receipt, then obtain ARC confirmation and remove test status.</li></ul><div class="card good"><strong>Handover:</strong> Record communicator model/serial, SIM details (never record PIN in open notes), firmware, signal strength, ARC account, format, path status, tested event list and any limitations.</div></section>
 <section id="faults" class="card"><h2>9. Fault finding</h2><table><tr><th>Symptom</th><th>Checks</th></tr><tr><td>Card not detected</td><td>Correct card for exact panel; power-down fitting procedure; connector seating; panel firmware and card status LEDs.</td></tr><tr><td>GPRS/SIM not registering</td><td>SIM active, correct APN, antenna connected and positioned, supported network technology, signal and account provisioning.</td></tr><tr><td>LAN not online</td><td>Ethernet link LED, DHCP/static settings, gateway, DNS, router/firewall and outbound connectivity.</td></tr><tr><td>Serial link fails</td><td>Correct 6-pin CSL lead and panel profile; TX/RX/RTN not improvised; correct minimum firmware; power-cycle/reboot only as the relevant guide instructs.</td></tr><tr><td>Dial capture no events</td><td>Correct A/B line connection, dial-capture profile, panel ARC enabled, supported format, account and receiver number.</td></tr><tr><td>Pin inputs not triggering</td><td>Check output type/polarity, common reference, CSL input configuration, event assignment and input state in CSL diagnostics.</td></tr><tr><td>ARC receives wrong events</td><td>Check panel event content, area/account mapping, output assignments and CSL input mapping.</td></tr></table></section>
 <div class="card"><h2>Source documents and technical links</h2><ul><li><a href="https://www.pyronix.com/datastore/documents/euro-and-enforcer-wired-accessories-technical-data-sheet-english-rmkt090366-1/" target="_blank" rel="noopener">Pyronix – Euro and Enforcer wired accessories / modem compatibility</a></li><li><a href="https://www.csl-group.com/support/digiair/" target="_blank" rel="noopener">CSL – DigiAir compatibility matrix</a></li><li><a href="https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/" target="_blank" rel="noopener">CSL – Pyronix dial capture guide</a></li><li><a href="https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-46-v10/" target="_blank" rel="noopener">CSL – Euro 46 V10 RS232 guide</a></li><li><a href="https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/" target="_blank" rel="noopener">CSL – Euro 76 / 162 RS232 guide</a></li><li><a href="https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/" target="_blank" rel="noopener">CSL – Euro 280 RS232 guide</a></li><li><a href="https://www.csl-group.com/data/manuals/52848/dualcom-pro-2-range.pdf" target="_blank" rel="noopener">CSL – DualCom Pro 2 installation manual</a></li><li><a href="https://www.csl-group.com/support/gradeshift/" target="_blank" rel="noopener">CSL – GradeShift support and wiring modes</a></li></ul><p class="small muted">Prepared as a field reference. Always follow the latest manufacturer installation manual, CSL panel-specific guide, ARC instructions and current UK signalling requirements for the installed grade/ATS.</p></div>
+
+<script type="module">
+import { supabase } from "./cloud-auth.js?v=20261212-comms-notes";
+const panelSelect=document.getElementById("commPanel");
+const firmwareSelect=document.getElementById("commFirmware");
+const notePanel=document.getElementById("notePanel");
+const noteFirmware=document.getElementById("noteFirmware");
+const noteModule=document.getElementById("noteModule");
+const titleInput=document.getElementById("noteTitle");
+const bodyInput=document.getElementById("noteBody");
+const saveButton=document.getElementById("saveEngineerNote");
+const cancelButton=document.getElementById("cancelEngineerNote");
+const status=document.getElementById("engineerNotesStatus");
+const list=document.getElementById("engineerNotesList");
+const table="communications_engineer_notes";
+const cslRoutes=["CSL DigiAir – dial capture","CSL DigiAir – serial / panel connection","CSL DualCom Pro – RS232","CSL DualCom Pro – dial capture","CSL GradeShift – trigger inputs"];
+let activeUserId=null, editingId=null, loadedNotes=[];
+function say(message,kind="info"){status.textContent=message;status.dataset.kind=kind;}
+function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function currentPanelData(){return window.__VSP_COMM_MODULES?.[notePanel.value]||null;}
+function refreshNoteSelectors(){
+  const selectedPanel=panelSelect.value;
+  notePanel.innerHTML=Array.from(panelSelect.options).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>').join("");
+  notePanel.value=selectedPanel;
+  const data=currentPanelData(); if(!data)return;
+  const currentFirmware=firmwareSelect.value;
+  noteFirmware.innerHTML=Array.from(firmwareSelect.options).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>').join("");
+  noteFirmware.value=currentFirmware||noteFirmware.options[0]?.value||"";
+  const modules=[...(data.cards||[]).map(card=>card[0]),...cslRoutes];
+  const previous=noteModule.value;
+  noteModule.innerHTML=modules.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");
+  if(modules.includes(previous))noteModule.value=previous;
+}
+function clearEditor(){
+  editingId=null;titleInput.value="";bodyInput.value="";
+  saveButton.textContent="Save note";cancelButton.textContent="Clear / cancel edit";
+}
+function renderNotes(){
+  list.replaceChildren();
+  if(!loadedNotes.length){const p=document.createElement("p");p.className="muted small";p.textContent="No notes saved for this panel, firmware and card yet.";list.append(p);return;}
+  for(const item of loadedNotes){
+    const card=document.createElement("article");card.className="tile";
+    const heading=document.createElement("strong");heading.textContent=item.note_title;card.append(heading);
+    const meta=document.createElement("p");meta.className="muted small";meta.textContent="Updated "+new Date(item.updated_at||item.created_at).toLocaleString();card.append(meta);
+    const body=document.createElement("p");body.style.whiteSpace="pre-wrap";body.textContent=item.note_body;card.append(body);
+    const actions=document.createElement("div");actions.className="grid";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>{editingId=item.id;titleInput.value=item.note_title;bodyInput.value=item.note_body;saveButton.textContent="Update note";titleInput.focus();});
+    const remove=document.createElement("button");remove.type="button";remove.className="pill";remove.style.cursor="pointer";remove.textContent="Delete";remove.addEventListener("click",()=>deleteNote(item.id));
+    actions.append(edit,remove);card.append(actions);list.append(card);
+  }
+}
+async function getSignedInUser(){
+  const {data,error}=await supabase.auth.getUser();
+  if(error)throw error;
+  return data.user||null;
+}
+async function loadNotes(){
+  clearEditor();loadedNotes=[];renderNotes();
+  try{
+    const user=await getSignedInUser();
+    activeUserId=user?.id||null;
+    if(!activeUserId){say("Sign in to Van Stock Pro to save and view your private engineer notes.","warning");return;}
+    const {data,error}=await supabase.from(table).select("id,panel_key,panel_label,firmware,module_key,note_title,note_body,created_at,updated_at")
+      .eq("panel_key",notePanel.value).eq("firmware",noteFirmware.value).eq("module_key",noteModule.value)
+      .order("updated_at",{ascending:false});
+    if(error)throw error;
+    const check=await getSignedInUser();
+    if(!check||check.id!==activeUserId)throw new Error("Your signed-in account changed. Reload the guide.");
+    loadedNotes=data||[];renderNotes();say(loadedNotes.length+" private note(s) loaded for this card.","success");
+  }catch(error){say("Could not load engineer notes: "+(error.message||"Unknown error")+". Check sign-in and run the communications notes database migration.","error");}
+}
+async function saveNote(){
+  const title=titleInput.value.trim(),body=bodyInput.value.trim();
+  if(!title||!body){say("Enter a reference title and the engineer note before saving.","warning");return;}
+  try{
+    const user=await getSignedInUser();
+    if(!user){activeUserId=null;say("Sign in to Van Stock Pro before saving private notes.","warning");return;}
+    if(activeUserId&&activeUserId!==user.id)throw new Error("Your account changed. Reload the guide before saving.");
+    activeUserId=user.id;saveButton.disabled=true;say("Saving note…");
+    const record={panel_key:notePanel.value,panel_label:currentPanelData()?.name||notePanel.value,firmware:noteFirmware.value,module_key:noteModule.value,note_title:title,note_body:body,updated_at:new Date().toISOString()};
+    let result;
+    if(editingId)result=await supabase.from(table).update(record).eq("id",editingId).select("id").single();
+    else result=await supabase.from(table).insert(record).select("id").single();
+    if(result.error)throw result.error;
+    const verify=await getSignedInUser();if(!verify||verify.id!==user.id)throw new Error("Account changed during save. Please reload and check the note.");
+    clearEditor();await loadNotes();say("Engineer note saved to your private account.","success");
+  }catch(error){say("Save failed: "+(error.message||"Unknown error"),"error");}
+  finally{saveButton.disabled=false;}
+}
+async function deleteNote(id){
+  if(!confirm("Delete this engineer note?"))return;
+  try{
+    const user=await getSignedInUser();if(!user||user.id!==activeUserId)throw new Error("Sign in to the same account before deleting notes.");
+    const {error}=await supabase.from(table).delete().eq("id",id);
+    if(error)throw error;await loadNotes();say("Engineer note deleted.","success");
+  }catch(error){say("Delete failed: "+(error.message||"Unknown error"),"error");}
+}
+panelSelect.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
+firmwareSelect.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
+notePanel.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
+noteFirmware.addEventListener("change",loadNotes);
+noteModule.addEventListener("change",loadNotes);
+saveButton.addEventListener("click",saveNote);
+cancelButton.addEventListener("click",clearEditor);
+supabase.auth.onAuthStateChange(()=>{window.setTimeout(loadNotes,0);});
+refreshNoteSelectors();loadNotes();
+</script>
+
 </main></body></html>
