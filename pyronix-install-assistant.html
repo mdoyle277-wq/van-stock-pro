@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><meta name="description" content="Van Stock Pro Pyronix panel installation assistant with model and firmware-specific module compatibility, wiring references and programming guides."><title>Pyronix Installation Assistant | Van Stock Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#29384e;--text:#eef4ff;--muted:#91a3bc;--blue:#8db8ff;--mint:#a4e6c1;--amber:#f3c969;--red:#ff929c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#152641 0,#0b1220 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}.back,.button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#26364c;color:#fff;font-weight:750;cursor:pointer}.button.primary{background:#34465f}.button:disabled{opacity:.45;cursor:not-allowed}h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:15px 0 7px}.muted,small{color:var(--muted)}.card{background:linear-gradient(145deg,rgba(25,38,58,.97),rgba(17,28,44,.97));border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1524;color:var(--text);font:inherit}.field:focus{outline:2px solid #8db8ff55;border-color:var(--blue)}label{display:block;font-size:13px;font-weight:750;color:#dce7f7}.notice{border-left:4px solid var(--amber);background:#332b1b66;padding:11px 13px;border-radius:8px;margin:10px 0;font-size:13px}.success{border-left-color:var(--mint);background:#16372d66}.danger{border-left-color:var(--red);background:#3c202866}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tab{background:#24344b;border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:9px;font-weight:750;cursor:pointer}.tab[aria-selected=true]{background:#40536d;border-color:#7891b1}.result{background:#0b1524;border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.status{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:850;background:#26364c;color:#dce7f7}.status.ok{background:#1d493a;color:#b7f2d4}.status.check{background:#4b3c21;color:#ffe0a0}.status.no{background:#4b2730;color:#ffc4cb}.module{padding:12px;border:1px solid var(--line);border-radius:11px;margin:8px 0;background:#142136}.module strong{display:block}.module p{margin:5px 0;font-size:13px}.links a{color:var(--blue);display:block;margin:7px 0;overflow-wrap:anywhere}.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #29384e}.step input{width:19px;height:19px;flex:0 0 auto;margin-top:2px;accent-color:#8db8ff}.step span{font-size:14px}.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);padding:12px 2px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted)}@media(max-width:620px){main{padding:12px}.grid{grid-template-columns:1fr}h1{font-size:23px}.card{padding:13px}}
+@media print{body{background:#fff;color:#111}.top,.tabs,.actions,.no-print{display:none!important}main{max-width:none;padding:0}.card,.result,.module{background:#fff!important;color:#111!important;border:1px solid #aaa;break-inside:avoid}.muted,label,th,.foot{color:#333!important}.notice{background:#fff!important;color:#111!important}.field{border:1px solid #777;color:#111;background:#fff}.step{break-inside:avoid}a{color:#111}}
+</style></head><body><main>
+<div class="top"><a class="back" href="./index.html">← Van Stock Pro</a><span class="status">ENGINEER TOOL · PYRONIX</span></div>
+<h1>Pyronix Installation &amp; Programming Assistant</h1>
+<p class="muted">Choose the exact panel and firmware to build an installation-specific guide. Compatibility is filtered by manufacturer documentation; uncertain combinations are clearly flagged rather than guessed.</p>
+<section class="card">
+<h2>1. Select the control panel</h2>
+<div class="grid">
+<label>Panel model<select class="field" id="panel">
+<option value="">Choose panel…</option>
+<option value="enf9">Enforcer V9 / 32-WE generation</option>
+<option value="enf10">Enforcer V10</option>
+<option value="enf11">Enforcer V11</option>
+<option value="euro46v10">EURO 46 V10</option>
+<option value="euro76s">EURO 76 / 76S (confirm exact PCB)</option>
+<option value="euro280">EURO 280 (legacy)</option>
+<option value="x280">Enforcer X280</option>
+</select></label>
+<label>Panel firmware / software revision<input class="field" id="firmware" placeholder="Enter full version / suffix as displayed"></label>
+<label>PCB / product code (if known)<input class="field" id="pcb" placeholder="Record PCB label / part number"></label>
+<label>Installation type<select class="field" id="installType"><option>New installation</option><option>Upgrade / add module</option><option>Replacement panel</option><option>Service / reprogramming</option></select></label>
+</div>
+<div class="notice">Do not choose a nearby model as a substitute. EURO 280 and Enforcer X280 are separate selections. If the panel label says 76S, record the exact PCB and software revision before selecting a module.</div>
+</section>
+<section class="card" id="workspace">
+<h2>2. Installation guide</h2><p class="muted" id="choosePrompt">Select a panel above to load its compatible accessories, communication options and programming references.</p>
+<div id="panelSummary" class="result hidden"></div>
+<div class="tabs" role="tablist"><button class="tab" data-tab="modules" aria-selected="true">Compatible modules</button><button class="tab" data-tab="wiring" aria-selected="false">Wiring &amp; fitting</button><button class="tab" data-tab="programming" aria-selected="false">Programming</button><button class="tab" data-tab="commission" aria-selected="false">Commissioning</button><button class="tab" data-tab="sources" aria-selected="false">Manufacturer guides</button></div>
+<div id="modules" class="tabcontent"><p class="muted">Choose a panel to see matching module families. Select a module to add it to this installation record.</p><div id="moduleList"></div></div>
+<div id="wiring" class="tabcontent hidden"><div id="wiringContent"></div></div>
+<div id="programming" class="tabcontent hidden"><div id="programContent"></div></div>
+<div id="commission" class="tabcontent hidden"><div id="commissionContent"></div></div>
+<div id="sources" class="tabcontent hidden"><div id="sourceContent"></div></div>
+</section>
+<section class="card">
+<h2>3. Installation record</h2>
+<div class="grid"><label>Site / job reference<input class="field" id="job" placeholder="Job number / site"></label><label>Engineer<input class="field" id="engineer" placeholder="Engineer name"></label><label>Customer / site name<input class="field" id="site" placeholder="Customer / site"></label><label>Install date<input class="field" id="date" type="date"></label></div>
+<h3>Selected modules / accessories</h3><div id="selectedModules" class="result muted">No modules selected.</div>
+<label>Notes / changes made<textarea class="field" id="notes" rows="4" placeholder="Record module part numbers, terminal references checked, programming changes and test results…"></textarea></label>
+<div class="actions"><button class="button primary" id="printBtn">Print / Save installation PDF</button><button class="button" id="clearBtn" type="button">Clear this installation</button></div>
+<p class="small muted">Use Print / Save PDF and choose “Save as PDF” on the phone or computer. This creates a separate record for each installation; it does not transmit panel programming to the control panel.</p>
+</section>
+<footer class="foot">Van Stock Pro · Pyronix engineer reference. Always isolate power as instructed, observe battery and mains safety, and use the current manual for the exact panel, PCB, module and firmware. Commissioning and ARC tests must be agreed with the customer and monitoring station.</footer>
+</main>
+<script>
+(()=>{
+const sources={
+pyronixCatalogue:"https://www.pyronix.com/uk/downloads/uk-roi-product-catalogue#page=30",
+pyronixAccessories:"https://www.pyronix.com/datastore/documents/euro-and-enforcer-wired-accessories-technical-data-sheet-english-rmkt090366-1/",
+enforcerV10:"https://www.pyronix.com/wp-content/uploads/sites/2/2019/05/Enforcer-V10-Extended-Programming-Guide-EN",
+euro46:"https://www.manualslib.com/manual/1490031/Pyronix-Euro-46-V10.html",
+cslGuides:"https://www.csl-group.com/panel-guides/",
+cslEuro46:"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-46-v10/",
+cslEuro76:"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/",
+cslEuro280:"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/",
+cslEnforcer:"https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/",
+cslUDL:"https://www.csl-group.com/pyronix-udl-guide/"
+};
+const commonSteps=[
+"Photograph and record the exact panel model, PCB label and full firmware/software revision before fitting anything.",
+"Check the panel installation manual and the module's own fitting sheet for the exact revision and permitted connection.",
+"Agree any signalling isolation / ARC test with the customer and monitoring station before work starts.",
+"Isolate mains and standby battery in the order specified by the panel manual before inserting or removing plug-on hardware.",
+"Check cable routing, polarity, terminal labels and enclosure space against the exact wiring diagram; do not rely on wire colour alone.",
+"Restore power in the manufacturer's stated order, confirm normal panel status and check for new faults.",
+"Record module part number, firmware, settings changed and test results in this installation record."
+];
+const moduleData={
+enf9:[
+["Enforcer V9 compatible ZEM / I/O options","Expansion","CHECK","Do not assume V10 ZEM menu or module compatibility applies to V9. Confirm exact V9 manual, module part number and PCB revision before fitting.","Pyronix Enforcer V9 installation / programming documentation"],
+["DIGI / plug-on communication cards","Communications","CHECK","The current Pyronix catalogue compatibility matrix retrieved here does not establish a complete V9 card matrix. Confirm exact part number and generation in the V9 manual.","Pyronix product catalogue"]
+],
+enf10:[
+["DIGI-LAN","Communications","OK","Listed by Pyronix for Enforcer V10. Confirm exact card suffix and fitting instructions in the module datasheet.","Pyronix product catalogue"],
+["DIGI-GPRS / DIGI-GPRS+SIM","Communications","OK","Listed communication family for Enforcer V10. Check SIM, service availability, antenna and exact card revision.","Pyronix product catalogue"],
+["DIGI-WIFI","Communications","OK","Listed for Enforcer V10. Confirm the exact card variant and setup process in the matching guide.","Pyronix product catalogue"],
+["DIGI-1200 / DIGI-PSTN / VOICE","Communications","LEGACY","Catalogue lists legacy PSTN options for Enforcer V10; not recommended for new installations. Check line availability and current product support.","Pyronix product catalogue"],
+["ZEM8 / ZEM32-WE","Expansion","CHECK","The Enforcer V10 extended programming guide includes ZEM installation and programming. Confirm exact module suffix and supported configuration in the panel installation manual.","Enforcer V10 Extended Programming Guide"],
+["I/O board","Inputs / outputs","CHECK","The V10 programming guide describes I/O board output programming. Verify board part number, terminals and current manual before fitting.","Enforcer V10 Extended Programming Guide"]
+],
+enf11:[
+["On-board Wi-Fi","Communications","OK","Pyronix catalogue indicates Wi-Fi is now onboard for Enforcer V11. Configure the integrated Wi-Fi; do not add a V10 Wi-Fi card by assumption.","Pyronix product catalogue"],
+["DIGI-LAN","Communications","CHECK","The catalogue matrix shows a listed LAN option for V11. Confirm exact card suffix, PCB and firmware before fitting.","Pyronix product catalogue"],
+["DIGI-GPRS / cellular options","Communications","CHECK","Catalogue indicates supported cellular communication family; verify exact card variant and availability for the V11 revision.","Pyronix product catalogue"],
+["ZEM / I/O expansion","Expansion","CHECK","No complete V11 module matrix is established in the sources currently attached to this guide. Confirm each part number against the V11 installation manual before selecting.","Pyronix V11 installation documentation required"]
+],
+euro46v10:[
+["DIGI-LAN","Communications","OK","Pyronix catalogue lists DIGI-LAN for EURO 46 V10 family. Check exact suffix and panel loom.","Pyronix product catalogue"],
+["DIGI-WIFI/XA","Communications","OK","Listed for EURO 46 V10. Ensure the card variant is the EURO-compatible DIGI-WIFI/XA, not an Enforcer-only variant.","Pyronix product catalogue"],
+["DIGI-GPRS / DIGI-GPRS+SIM","Communications","OK","Listed communication family; verify exact module revision and SIM/network arrangements.","Pyronix product catalogue"],
+["DIGI-1200 / DIGI-PSTN / VOICE","Communications","LEGACY","Legacy PSTN options appear in the catalogue. Not recommended for future installations; check analogue line compatibility.","Pyronix product catalogue"],
+["EURO ZEM8 / ZEM8+ / ZEM8+PSU","Expansion","OK","Pyronix wired accessories datasheet lists these EURO expanders. Verify input/output count and PSU loading in the product sheet.","EURO & Enforcer wired accessories datasheet"],
+["EURO ZEM32-WE","Wireless expansion","CHECK","Datasheet describes this as a wireless input expander for EURO panels; verify exact EURO 46 V10 firmware support and capacity in panel manual.","EURO & Enforcer wired accessories datasheet"],
+["EURO OEM8R8T / OEM16R+PSU","Outputs","CHECK","Listed EURO output expansion accessories. Confirm compatibility with exact EURO 46 PCB and programming menu before ordering.","EURO & Enforcer wired accessories datasheet"]
+],
+euro76s:[
+["EURO modem / communication modules","Communications","CHECK","Do not assume EURO 46 V10 card compatibility. The exact 76 / 76S PCB revision and product suffix must be checked against its own manual.","Pyronix product catalogue and EURO 76 manual"],
+["CSL DigiAir dial capture","CSL communicator","OK","CSL lists Castle Caretech EURO 76 for dial capture (FF/CID/SIA). Use the exact CSL DigiAir support profile and wiring diagram for the selected unit.","CSL DigiAir support matrix"],
+["CSL DualCom Pro RS232","CSL communicator","CHECK","CSL publishes a EURO 76 / 162 RS232 guide. It states a minimum panel firmware threshold; verify whether that guide applies to this exact 76S variant before wiring.","CSL EURO 76 & 162 RS232 guide"],
+["EURO ZEM / output expanders","Expansion / outputs","CHECK","The accessory datasheet lists EURO-family expanders, but this guide does not assume every accessory fits every 76S revision. Verify PCB and manual.","EURO & Enforcer wired accessories datasheet"]
+],
+euro280:[
+["FPRS232-MODEM","Serial interface","OK","Pyronix catalogue lists FPRS232 for EURO 280. CSL's EURO 280 RS232 guide identifies the FPRS232 module and a 3-wire serial connection.","Pyronix product catalogue; CSL EURO 280 RS232 guide"],
+["FPPSTN-MODEM","PSTN interface","CHECK","Catalogue lists this for EURO 280. Check current availability, line type and exact installation instructions; legacy PSTN is not recommended for future installations.","Pyronix product catalogue"],
+["CSL DualCom Pro RS232","CSL communicator","OK","CSL's dedicated EURO 280 guide specifies the FPRS232 module and RS232 wiring. Follow the CSL guide's panel programming and firmware requirements.","CSL EURO 280 RS232 guide"],
+["CSL dial capture","CSL communicator","CHECK","Use the dedicated EURO 280 CSL panel guide and correct MCM/line interface. Do not reuse EURO 46 or Enforcer terminal assumptions.","CSL EURO 280 guide"]
+],
+x280:[
+["InSite Pro Cloud","Remote programming / management","OK","Pyronix lists Enforcer X280 as supported by InSite Pro Cloud. This is a cloud management route, not proof that legacy EURO 280 cards fit.","Pyronix InSite Pro Cloud compatibility"],
+["Plug-on communication cards","Communications","CHECK","Do not reuse EURO 280 FPRS232 or older DIGI compatibility without an X280-specific hardware matrix. Verify exact X280 part numbers and firmware.","Pyronix X280 installation documentation required"],
+["CSL communicator","CSL communicator","CHECK","Only select a CSL interface if CSL publishes a guide for the exact Enforcer X280 model and firmware. Do not substitute EURO 280 guide.","CSL panel guides"]
+]
+};
+const panelNames={enf9:"Enforcer V9",enf10:"Enforcer V10",enf11:"Enforcer V11",euro46v10:"EURO 46 V10",euro76s:"EURO 76 / 76S",euro280:"EURO 280 (legacy)",x280:"Enforcer X280"};
+const el=id=>document.getElementById(id);let activeTab="modules",selected=[];
+function link(url,label){return '<a href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a>'}
+function render(){
+const key=el("panel").value;if(!key){el("choosePrompt").classList.remove("hidden");["panelSummary","moduleList","wiringContent","programContent","commissionContent","sourceContent"].forEach(id=>el(id).innerHTML="");return}
+el("choosePrompt").classList.add("hidden");
+el("panelSummary").classList.remove("hidden");
+el("panelSummary").innerHTML='<strong>'+panelNames[key]+'</strong><p class="muted">Firmware: '+(el("firmware").value||"Not entered — add the full revision before fitting hardware")+'</p><p>PCB: '+(el("pcb").value||"Not recorded")+'</p><span class="status check">Confirm exact revision before fitting</span>';
+el("moduleList").innerHTML='<p class="muted">Status key: <span class="status ok">Listed</span> <span class="status check">Verify exact revision</span> <span class="status no">Legacy / caution</span></p>'+moduleData[key].map((m,i)=>'<div class="module"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong>'+m[0]+'</strong><span class="status '+(m[2]==="OK"?"ok":m[2]==="LEGACY"?"no":"check")+'">'+(m[2]==="OK"?"Listed":m[2]==="LEGACY"?"Legacy":"Verify")+'</span></div><p><b>'+m[1]+'</b> · '+m[3]+'</p><p class="small muted">Source: '+m[4]+'</p><button class="button" type="button" data-add="'+i+'">'+(selected.some(x=>x.panel===key&&x.name===m[0])?"Added ✓":"Add to installation")+'</button></div>').join("");
+el("wiringContent").innerHTML='<div class="notice">Wiring details are intentionally linked to the exact manufacturer's / communicator's diagram. Do not use a generic terminal map where a panel-specific diagram is required.</div><h3>Fitting sequence</h3>'+commonSteps.map((s,i)=>'<div class="step"><input type="checkbox"><span>'+s+'</span></div>').join("")+'<h3>Panel-specific connection references</h3><div class="links">'+sourceLinks(key)+'</div>';
+el("programContent").innerHTML='<div class="notice">Programming is model- and firmware-specific. This tool does not invent keypad menu numbers, terminal IDs, ARC account values or default codes. Use the exact guide below and enter values supplied for the installation.</div><h3>Programming workflow</h3>'+programSteps(key).map((s,i)=>'<div class="step"><input type="checkbox"><span>'+s+'</span></div>').join("")+'<h3>Communication programming</h3><p class="muted">If a CSL device is selected, follow the exact CSL panel guide for that connection type (RS232, dial capture or bus). Do not copy a programming sequence from another panel generation.</p><div class="links">'+cslLinks(key)+'</div>';
+el("commissionContent").innerHTML='<h3>Commissioning checklist</h3>'+["Confirm panel time/date and site details.","Confirm all zones, areas, users, keypads and outputs operate as designed.","Confirm each added module is recognised and no module / bus faults remain.","Confirm communication path status at panel and communicator.","With ARC on test, send alarm, restore, tamper, mains fail, battery and relevant fault signals as required by the agreed test plan.","Confirm app / remote access only where supported and authorised.","Remove test mode, restore all isolations and inhibits, and confirm the system is left in normal operation.","Complete handover, explain user operation and record all changes / test results."].map(s=>'<div class="step"><input type="checkbox"><span>'+s+'</span></div>').join("");
+el("sourceContent").innerHTML='<h3>Pyronix manufacturer resources</h3><div class="links">'+link(sources.pyronixCatalogue,"UK & Ireland Pyronix product catalogue (communications compatibility matrix)") + link(sources.pyronixAccessories,"EURO and Enforcer wired accessories technical datasheet")+(key==="enf10"?link(sources.enforcerV10,"Enforcer V10 Extended Programming Guide"):"")+link("https://www.pyronixltd.com/copy-of-insite-pro-cloud-bc","InSite Pro Cloud backwards compatibility")+'</div><h3>CSL manufacturer resources</h3><div class="links">'+cslLinks(key)+link(sources.cslGuides,"CSL panel guides directory")+'</div><p class="small muted">Open the current PDF/manual and verify its revision before using it. The references here are a starting index, not a replacement for the product documentation supplied with the hardware.</p>';
+el("selectedModules").innerHTML=selected.length?selected.map(x=>'<div>'+x.panelName+' · '+x.name+' <button type="button" class="button" data-remove="'+x.id+'">Remove</button></div>').join(""):"No modules selected.";
+}
+function sourceLinks(k){let a=[];if(k==="enf10")a.push(link(sources.enforcerV10,"Enforcer V10 extended programming guide"));if(k==="euro46v10")a.push(link(sources.euro46,"EURO 46 V10 installation manual"));if(k==="euro76s")a.push(link(sources.cslEuro76,"CSL EURO 76 / 162 RS232 panel guide"));if(k==="euro280")a.push(link(sources.cslEuro280,"CSL EURO 280 RS232 panel guide"));if(k==="x280")a.push(link("https://www.pyronixltd.com/copy-of-insite-pro-cloud-bc","Pyronix InSite Pro Cloud compatibility"));return a.join("")||link(sources.pyronixCatalogue,"Pyronix product catalogue")}
+function cslLinks(k){if(k==="euro46v10")return link(sources.cslEuro46,"CSL EURO 46 V10 RS232 guide");if(k==="euro76s")return link(sources.cslEuro76,"CSL EURO 76 / 162 RS232 guide");if(k==="euro280")return link(sources.cslEuro280,"CSL EURO 280 RS232 guide");if(k==="enf9"||k==="enf10"||k==="enf11")return link(sources.cslEnforcer,"CSL Pyronix Euro / Enforcer / CPX dial-capture guide")+link(sources.cslUDL,"CSL Pyronix UDL guide");return link(sources.cslGuides,"Check CSL panel guide list for exact X280 profile")}
+function programSteps(k){let base=["Confirm the selected panel name and firmware exactly match the manual title / compatibility notes.","Use the panel's own Engineer / Installer programming guide; record each change before editing.","Enter only site-specific values supplied by the ARC, customer or design (account number, receiver details, format, areas and event selection).","Save and exit programming using the panel manual's specified method; reboot only where the relevant guide requires it.","Re-check panel status, event log and communication diagnostics after programming."];if(k==="enf10")base.splice(1,0,"For ZEM installation, use the Enforcer V10 menu path in the Extended Programming Guide; select the correct ZEM type and address only after verifying the hardware.");if(k==="euro46v10")base.splice(1,0,"For CSL RS232, use CSL's EURO 46 V10 guide: it specifies the panel firmware minimum and requires a panel reboot after programming.");if(k==="euro280")base.splice(1,0,"For CSL RS232, use the EURO 280-specific guide and FPRS232 wiring; do not use the EURO 46/Enforcer guide.");return base}
+el("panel").addEventListener("change",()=>{selected=[];render()});["firmware","pcb"].forEach(id=>el(id).addEventListener("input",render));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll(".tabcontent").forEach(x=>x.classList.toggle("hidden",x.id!==activeTab))}));
+document.addEventListener("click",e=>{let a=e.target.closest("[data-add]");if(a){let k=el("panel").value,m=moduleData[k][Number(a.dataset.add)];if(!selected.some(x=>x.panel===k&&x.name===m[0]))selected.push({id:Date.now()+Math.random(),panel:k,panelName:panelNames[k],name:m[0]});render()}let r=e.target.closest("[data-remove]");if(r){selected=selected.filter(x=>String(x.id)!==r.dataset.remove);render()}});
+el("printBtn").onclick=()=>{if(!el("panel").value){alert("Select the panel first.");return}render();window.print()};
+el("clearBtn").onclick=()=>{if(confirm("Clear this installation record?")){["job","engineer","site","date","firmware","pcb","notes"].forEach(id=>el(id).value="");el("panel").value="";selected=[];render()}};
+render();
+})();
+</script></body></html>
