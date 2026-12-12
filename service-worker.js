@@ -1,4 +1,4 @@
-const CACHE_NAME="van-stock-pro-offline-v41";
+const CACHE_NAME="van-stock-pro-offline-v42";
 const SHELL=["./","./index.html","./honeywell-descriptor.html","./honeywell-descriptor-menu.html","./orisec-es520-wiring.html","./pyronix-install-assistant.html","./cloud-auth.js","./reference-library.js?v=20261130-reference-auth-singleton-v1","./supabase-config.js"];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
