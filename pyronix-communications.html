@@ -52,19 +52,178 @@ function showCards(d){
  });
 }
 function showCardGuide(d,card){
- const stages=[
-  {name:"1. Compatibility and identification",body:["Confirm the complete panel model, PCB revision and firmware shown above.","Read the full communicator part number and suffix from its label.","Compare both against the current Pyronix or CSL compatibility document.","If the exact combination is not explicitly supported, do not fit it; obtain written manufacturer confirmation."]},
-  {name:"2. Installation",body:["Place the ARC on test and notify the site contact.","Isolate the panel and communicator using the panel manufacturer's procedure.","Fit only to the connector or terminals specified for this exact card.","Install the antenna, SIM, Ethernet or telephone connection only where required by this card's own instructions."]},
-  {name:"3. Wiring and connection",body:["Open the wiring diagram for the selected card and panel revision.","Check connector orientation, terminal labels, polarity and cable type against the manufacturer drawing.","For CSL RS232, use only the panel-specific CSL cable and documented serial interface; do not substitute keypad-bus terminals.","For CSL dial capture, use the exact CSL line-interface diagram and the panel's supported digi output."]},
-  {name:"4. Panel programming",body:d.steps},
-  {name:"5. Communicator and ARC programming",body:["Use the communicator's own setup guide or installer portal for its model and firmware.","Enter only the ARC-issued account, receiver address/telephone number, format and reporting options.","Confirm event groups, restores, test interval, path supervision and any required encryption/handshake settings with the ARC.","Do not copy settings from another communicator family or another panel guide."]},
-  {name:"6. Commissioning and handover",body:["Restore power in the manufacturer's specified sequence and confirm the module is recognised.","Check network registration, signal strength or physical link status as applicable.","With the ARC on test, transmit alarm, restore, fault and communications-path events required by the specification.","Confirm receipt, account identity and event descriptions with the ARC; record results and return the system to normal."]}
- ];
- const stage=stages[stepIndex];
- out.innerHTML='<p><a href="#" id="backToCards">← Back to compatible cards</a></p><h3>'+esc(d.name)+' / '+esc(card[0])+'</h3><p><span class="tag">Firmware: '+esc(fw.value)+'</span><span class="tag">Walkthrough '+(stepIndex+1)+' of '+stages.length+'</span></p><div class="tile"><h3>'+esc(stage.name)+'</h3><ol>'+stage.body.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><div class="grid" style="margin-top:10px"><button type="button" id="previousGuideStep" '+(stepIndex===0?'disabled':'')+'>Previous</button><button type="button" id="nextGuideStep">'+(stepIndex===stages.length-1?'Finish walkthrough':'Next step →')+'</button></div><p class="small muted">This is the guided workflow framework. Exact terminal pinouts, engineer menu paths, field values and firmware-specific programming are shown only when verified against the selected card’s current manufacturer guide.</p>';
- out.querySelector("#backToCards").addEventListener("click",e=>{e.preventDefault();selectedCard=-1;showCards(d);});
+ const panelKey=panel.value, cardName=card[0];
+ const is=(s)=>cardName.toLowerCase().includes(s.toLowerCase());
+ const stages=[];
+ const add=(name,body,source)=>stages.push({name,body,source});
+ const commonTest=["Place the ARC account on test and notify the site contact before signalling tests.","Confirm the account number and reporting format with the ARC; never use example receiver numbers or account codes.","Transmit alarm and restore events required by the system specification; obtain confirmation of the exact event text at the ARC.","Test each signalling path independently where the communicator supports dual paths, then test path failure and restoration.","Record panel model, full firmware, communicator model/firmware, ARC details reference, signal/link status and test results. Remove ARC test status and confirm normal operation."];
+ if(is("DIGI-4G")){
+  add("1. Exact hardware identification",[
+   "Selected panel: "+d.name+". Selected module: Pyronix DIGI-4G (part code DIGI-4G).",
+   "Confirm the module label says DIGI-4G and compare the PCB/loom arrangement with the Pyronix DIGI-4G installation guide.",
+   "The published module supports Fast Format IP, Contact ID IP and SIA3 IP, plus cloud connections; it operates in pass-through mode.",
+   "The DIGI-4G guide covers Enforcer installation and separately shows Euro 46/76 mounting and loom connection. Do not transfer the Enforcer mounting method to a Euro PCB."
+  ],"https://www.pyronix.com/uk/downloads/digi-4g-installation-guide");
+  add("2. Power-down and fit the DIGI-4G",[
+   "Fully power down the control panel before removing or fitting any communications module.",
+   "For Enforcer: remove any existing module if fitted, clip the DIGI-4G into the top-right corner, insert the SIM if using your own SIM, connect the supplied multi-coloured loom and connect the antenna to the module.",
+   "For EURO 46/76: use the four supplied nylon PCB stand-offs and connect the loom to the left-hand port on the EURO PCB. Do not use the Enforcer clip-in mounting position.",
+   "Route the antenna away from the end station and position it where the strongest signal is obtained.",
+   "Discharge static before handling the PCB. Refit covers and restore power in accordance with the panel instructions."
+  ],"https://www.pyronix.com/uk/downloads/digi-4g-installation-guide");
+  add("3. SIM, antenna and module status",[
+   "Check that the SIM is correctly seated and its service/data provision is active with the network provider.",
+   "Check the antenna connector is secure and the antenna is positioned away from the panel at the full extent of its cable.",
+   "Use the module indicators: rapid flashing OPER LED means data transfer; slow flashing indicates 2G signal; steady on indicates 4G signal; off indicates no 2G/4G data path.",
+   "Use the RSSI indicators to assess signal strength. If there is no signal, check SIM provisioning, antenna connection/position and local coverage before changing panel programming."
+  ],"https://www.pyronix.com/uk/downloads/digi-4g-installation-guide");
+  add("4. Panel programming – do not guess menu values",[
+   "The DIGI-4G installation document specifies the module hardware, supported signalling methods and status LEDs; it does not publish a complete firmware-by-firmware Enforcer menu sequence.",
+   "Use the installation/programming manual for the exact selected panel and full firmware suffix to configure the required ARC path and reporting format.",
+   "Use only the ARC-issued account, receiver and event-content settings. Do not copy the CSL dial-capture SIA option or RS232 WebWayOne settings into a DIGI-4G setup.",
+   "If the exact panel firmware manual is not available, stop at this stage and obtain the correct manual from Pyronix before programming."
+  ],"https://www.pyronix.com/uk/downloads/");
+  add("5. DIGI-4G / ARC commissioning",commonTest,"https://www.pyronix.com/uk/downloads/digi-4g-installation-guide");
+ } else if(panelKey==="euro280" && is("FPRS232")){
+  add("1. Confirm the supported combination",[
+   "Panel: Pyronix EURO 280. Interface: FPRS232. Connection: RS232.",
+   "CSL specifies minimum panel firmware V9.54d for this guide.",
+   "CSL lists minimum communicator firmware DualCom Pro V2.24 or DualCom Pro 2 V2.0.1.",
+   "Select the Pyronix-Euro-RS232 panel profile in the CSL configuration."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/");
+  add("2. Fit the FPRS232 interface",[
+   "Isolate panel and communicator supplies before wiring.",
+   "Fit the Pyronix FPRS232 module as directed by its Pyronix fitting instructions.",
+   "Use a three-wire connection: panel RS232-T to FPRS232 RXD; panel RS232-R to FPRS232 TXD; panel RTN to FPRS232 GND.",
+   "Do not connect this RS232 interface to the keypad bus. Check terminal labels at both ends before restoring power."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/");
+  add("3. EURO 280 ARC/SMS programming",[
+   "Enter Engineer Mode → Program ARC/SMS → Calls.",
+   "Set ARC/SMS to Enabled [0]. Open ARC Details [1] and set Active to Yes [1].",
+   "Set Format to WebWayOne [141]. Set SIA ACK character [006] and SIA NACK character [021].",
+   "Set Valid Areas and Area Accounts to match the commissioned areas and ARC account allocation.",
+   "Enter the ARC-issued Site ID / Account Number. Set Content [1–32] as agreed with the ARC.",
+   "Set Redials [03], Set Time Out Seconds [30], and Test Calls as agreed with the ARC.",
+   "Exit Engineer Mode to Day Mode to save the panel settings."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/");
+  add("4. EURO 280 remote access / UDL (only if required)",[
+   "Enter Engineer Mode and navigate to SET UP DOWNLOADING? → Yes.",
+   "Set Download by WebWayOne [4]; Poll Timeout [10]; Modem Init Timeout [060]; Rings to Answer [1].",
+   "Set Comm Tx Timeout [030]; Comm Dial Tmout [030]; UDL Tx Timeout [02]; Redials [03].",
+   "Set Roving Dial No [0] and Auto Upload No [0]. Set UDL Password and Site Name in accordance with site policy.",
+   "In Communications Menu → Advanced Communications, set ARM PC Tel No. to 1111 as specified in the CSL guide. Protect the UDL password; do not store it in personal notes.",
+   "Only configure UDL when the CSL service and remote access arrangement are actually being commissioned."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/");
+  add("5. CSL DualCom commissioning",commonTest,"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-280/");
+ } else if((panelKey==="euro76"||panelKey==="euro162") && is("serial")){
+  add("1. Confirm panel and firmware",[
+   "Panel selected: "+d.name+". Connection: CSL serial RS232 using the supplied six-pin lead.",
+   "CSL's Euro 76/162 guide specifies panel firmware V9.10ar or later for the documented V10 route. If the panel is an earlier revision, do not assume this sequence applies.",
+   "CSL minimum communicator firmware: DualCom Pro V2.24 or DualCom Pro 2 V2.0.1.",
+   "Select the Pyronix-Euro-RS232 panel profile in CSL My Base."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/");
+  add("2. Connect the CSL six-pin serial lead",[
+   "Power down the panel and communicator before connecting.",
+   "Use the supplied six-pin serial lead at the panel RS232 connection.",
+   "Green → RTN; Blue → RS232-R; Red → RS232-T.",
+   "Do not substitute keypad-bus terminals or reverse TX/RX. Check the lead and connector against the CSL wiring diagram."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/");
+  add("3. EURO 76/162 ARC/SMS programming",[
+   "Enter Engineer Mode → Programme ARC/SMS (or SMS call).",
+   "Set ARC/SMS Enabled [0]. Open ARC Details and set Format [141] – WebWayOne.",
+   "Set SIA ACK [006] and SIA NACK [021]. Set Valid Areas and Area Accounts to the actual site configuration.",
+   "Enter the ARC Site ID / Account Number.",
+   "Set Content [17–32] as agreed with the ARC. CSL notes that content 25 and 28 enable restores; confirm the required event mapping with the ARC before selecting content.",
+   "Set Redials [03] and Time Out [30]. Exit Engineer Mode into Day Mode."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/");
+  add("4. Confirm CSL connection and event mapping",[
+   "Confirm the panel profile and communicator firmware meet the CSL guide minimums.",
+   "Confirm the serial connection is established after programming. Do not apply the EURO 46 V10 reboot instruction unless the matching guide for this exact panel says to do so.",
+   "Check the ARC has the correct account, area mapping, event content and restore configuration before live tests."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/");
+  add("5. Commission and prove reporting",commonTest,"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-76-and-162/");
+ } else if((panelKey==="euro46v10"||panelKey==="euro46s") && is("serial")){
+  add("1. Confirm the exact EURO 46 revision",[
+   "Do not treat EURO 46 V9, EURO 46 V10 and EURO 46S as interchangeable.",
+   "The CSL V10 RS232 guide is specifically for EURO 46 V10. The CSL V9 RS232 guide is a separate document. This selection must match the panel label/PCB and firmware.",
+   "CSL minimum communicator firmware for the documented RS232 route: DualCom Pro V2.24 or DualCom Pro 2 V2.0.1.",
+   "Select Pyronix-Euro-RS232 in CSL My Base only when the exact panel generation is supported."
+  ],"https://www.csl-group.com/panel-guides/");
+  add("2. Connect the supplied six-pin lead",[
+   "Power down panel and communicator before connecting.",
+   "Use the CSL-supplied six-pin RS232 lead: Green → RTN; Blue → RS232-R; Red → RS232-T.",
+   "Use the designated panel serial socket. Do not connect to the keypad bus or improvise connector pin numbers."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-46-v9/");
+  add("3. EURO 46 ARC/SMS programming",[
+   "Enter Engineer Mode → Programme ARC/SMS (or SMS call).",
+   "Set ARC/SMS Enabled [0]. Open ARC Details → Format [141] (WebWayOne).",
+   "Set SIA ACK character [006] and SIA NACK character [021].",
+   "Set Valid Areas and Area Accounts to match the commissioned system.",
+   "Enter the ARC Site ID / Account Number and configure event Content as agreed with the ARC.",
+   "Set Redials [03] and Time Out [30], where these are the values specified by the matching CSL guide.",
+   "For EURO 46 V10, the CSL guide instructs a panel reboot after programming to establish the RS232 connection. Follow the exact guide for the selected V9/V10 version."
+  ],"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-46-v10/");
+  add("4. Verify remote access separately",[
+   "RS232 alarm signalling and remote UDL are separate configuration tasks.",
+   "Only configure UDL if required and supported by the selected panel firmware, CSL communicator and CSL service.",
+   "Use the dedicated CSL guide for the exact V9 or V10 panel; do not copy EURO 280 download settings into a EURO 46."
+  ],"https://www.csl-group.com/support/csl-remote-manager/");
+  add("5. Commission and prove reporting",commonTest,"https://www.csl-group.com/panel-guides/pyronix/pyronix-euro-46-v10/");
+ } else if(is("dial capture")){
+  add("1. Confirm DualCom and panel compatibility",[
+   "CSL guide: Pyronix Euro, Enforcer and CPX – Dial Capture. Minimum panel firmware stated by CSL: V5.1.",
+   "Minimum DualCom Pro firmware: V2.33; DualCom Pro 2: V2.1.0. CSL panel profile: PYRONIX-EURO-ENFORCER-MCM. MCM minimum V2.05.",
+   "For UDL, CSL Remote Manager must be V1.6.3.0 or later.",
+   "This is a dial-capture/MCM route, not the six-pin RS232 route. Do not use RS232 wiring instructions for this connection."
+  ],"https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/");
+  add("2. Wire the dial-capture interface",[
+   "For DualCom Pro 1: panel PSTN A → MCM Line A; panel PSTN B → MCM Line B.",
+   "For DualCom Pro 2: panel PSTN A → DI; panel PSTN B → AL.",
+   "The CSL guide specifies these interface points; confirm the exact DualCom Pro generation and MCM fitted before wiring.",
+   "Isolate supplies before making connections and follow the communicator's installation instructions."
+  ],"https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/");
+  add("3. Pyronix Digi/SMS programming for CSL dial capture",[
+   "Enter Engineering Mode → Programme Digi/SMS call.",
+   "Set Disable Digi/SMS [0]. Open ARC Details [1] and set Active.",
+   "Set Format SIA [129]. The example phone numbers shown in CSL's guide are test examples only: enter the actual receiver numbers issued by the ARC.",
+   "Select Valid Areas to be reported. Set Stop on Success = Yes. Enter the ARC account.",
+   "Set event content: CSL recommends content 1–5 and 7–13 in group 1–16, and 21–25, 27–30 and 32 in group 17–32. Confirm the actual required event set with the ARC.",
+   "Set Redials [03], Time Out [15] and Test Calls No, as specified in this CSL dial-capture guide.",
+   "Exit Engineer Mode to save the panel settings."
+  ],"https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/");
+  add("4. UDL / remote access (if commissioned)",[
+   "CSL documents panel-initiated UDL for Pyronix Euro and Enforcer when using RS232 or Dial Capture, subject to the current CSL platform and matching panel guide.",
+   "The dial-capture guide has a separate Set Up Downloading sequence. Do not enable remote access unless the CSL service is provisioned and the site authorises it.",
+   "Use the exact CSL panel guide and current Remote Manager instructions for the selected DualCom generation."
+  ],"https://www.csl-group.com/support/csl-remote-manager/");
+  add("5. Commission the dial-capture route",commonTest,"https://www.csl-group.com/panel-guides/pyronix/euro-enforcer-cpx/");
+ } else {
+  add("1. Identify the exact card and firmware",[
+   "Selected panel: "+d.name+". Selected card/route: "+cardName+".",
+   "The current guide data does not yet contain a manufacturer-verified programming sequence for this exact panel + firmware + card combination.",
+   "Do not use the generic instructions below as permission to fit or program this module. Confirm the exact part code, PCB revision and firmware against the current Pyronix compatibility sheet and installation manual."
+  ],"https://www.pyronix.com/uk/downloads/");
+  add("2. Installation and wiring – manufacturer document required",[
+   "No terminal numbers, connector pinout or wiring sequence is published here for this exact combination.",
+   "Obtain the installation sheet for the exact card part code and panel revision before isolating, fitting or wiring.",
+   "Do not infer compatibility from a similar Enforcer or EURO model."
+  ],"https://www.pyronix.com/uk/downloads/");
+  add("3. Panel programming – manufacturer document required",[
+   "A verified menu path and option values are not yet available for this exact selection.",
+   "Do not copy settings from DIGI-4G, CSL dial capture or CSL RS232. They are different signalling methods and use different programming.",
+   "Add the exact manual or manufacturer confirmation to the guide before using this route on a live system."
+  ],"https://www.pyronix.com/uk/downloads/");
+  add("4. Commissioning – hold point",[
+   "Do not commission this selected route until the exact compatibility, wiring and programming documents have been added.",
+   "Once verified, prove alarm, restore, fault and path-failure events with the ARC on test and record the results."
+  ],"https://www.csl-group.com/panel-guides/");
+ }
+ let stageIndex=stepIndex;
+ const stage=stages[stageIndex]||stages[0];
+ out.innerHTML='<p><a href="#" id="backToCards">← Back to compatible cards</a></p><h3>'+esc(d.name)+' / '+esc(cardName)+'</h3><p><span class="tag">Firmware selected: '+esc(fw.value)+'</span><span class="tag">Stage '+(stageIndex+1)+' of '+stages.length+'</span></p><div class="tile"><h3>'+esc(stage.name)+'</h3><ol>'+stage.body.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>'+(stage.source?'<p class="small"><a href="'+esc(stage.source)+'" target="_blank" rel="noopener">Open the manufacturer guide for this stage ↗</a></p>':'')+'</div><div class="grid" style="margin-top:10px"><button type="button" id="previousGuideStep" '+(stageIndex===0?'disabled':'')+'>Previous</button><button type="button" id="nextGuideStep">'+(stageIndex===stages.length-1?'Finish walkthrough':'Next step →')+'</button></div><p class="small muted">Instructions are specific only where a matching manufacturer guide is available. Firmware suffixes and card revisions must match the installed equipment. Any unverified combination is marked as a hold point, not guessed.</p>';
+ out.querySelector("#backToCards").addEventListener("click",e=>{e.preventDefault();selectedCard=-1;stepIndex=0;showCards(d);});
  out.querySelector("#previousGuideStep").addEventListener("click",()=>{if(stepIndex>0){stepIndex--;showCardGuide(d,card);}});
- out.querySelector("#nextGuideStep").addEventListener("click",()=>{if(stepIndex<stages.length-1){stepIndex++;showCardGuide(d,card);}else{selectedCard=-1;showCards(d);}});
+ out.querySelector("#nextGuideStep").addEventListener("click",()=>{if(stepIndex<stages.length-1){stepIndex++;showCardGuide(d,card);}else{selectedCard=-1;stepIndex=0;showCards(d);}});
 }
 panel.addEventListener("change",render);
 fw.addEventListener("change",()=>{const d=panels[panel.value];selectedCard=-1;stepIndex=0;showCards(d);});
