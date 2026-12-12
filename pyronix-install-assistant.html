@@ -105,10 +105,14 @@ euro46v10:[
 ["EURO OEM8R8T / OEM16R+PSU","Outputs","CHECK","Listed EURO output expansion accessories. Confirm compatibility with exact EURO 46 PCB and programming menu before ordering.","EURO & Enforcer wired accessories datasheet"]
 ],
 euro76s:[
-["EURO modem / communication modules","Communications","CHECK","Do not assume EURO 46 V10 card compatibility. The exact 76 / 76S PCB revision and product suffix must be checked against its own manual.","Pyronix product catalogue and EURO 76 manual"],
-["CSL DigiAir dial capture","CSL communicator","OK","CSL lists Castle Caretech EURO 76 for dial capture (FF/CID/SIA). Use the exact CSL DigiAir support profile and wiring diagram for the selected unit.","CSL DigiAir support matrix"],
-["CSL DualCom Pro RS232","CSL communicator","CHECK","CSL publishes a EURO 76 / 162 RS232 guide. It states a minimum panel firmware threshold; verify whether that guide applies to this exact 76S variant before wiring.","CSL EURO 76 & 162 RS232 guide"],
-["EURO ZEM / output expanders","Expansion / outputs","CHECK","The accessory datasheet lists EURO-family expanders, but this guide does not assume every accessory fits every 76S revision. Verify PCB and manual.","EURO & Enforcer wired accessories datasheet"]
+["DIGI-WIFI","Communications / app / ARC","OK","Pyronix EURO 76 product documentation identifies optional DIGI-WIFI. Use the EURO 76-specific module guide and confirm exact firmware / part code.","Pyronix EURO 76 product catalogue and communication interface statement"],
+["DIGI-LAN","Communications / app / ARC","OK","Pyronix identifies optional DIGI-LAN for EURO 76. Ethernet is not onboard; use the correct modem slot and module guide.","Pyronix EURO 76 product catalogue and communication interface statement"],
+["DIGI-GPRS / DIGI-4G","Communications / app / ARC","OK","Pyronix identifies optional cellular modules for EURO 76. Confirm whether the supplied card is DIGI-GPRS or DIGI-4G; do not interchange SIM/APN instructions.","Pyronix EURO 76 product catalogue and communication interface statement"],
+["DIGI-GPRS+SIM","Communications / app / ARC","CHECK","Confirm the exact EURO 76 module part number and supplied SIM/service. The product catalogue identifies GPRS+SIM in the EURO 76 kit specification; verify current availability and revision.","Pyronix EURO 76 product catalogue"],
+["EURO-ZEM8 / ZEM8+","Wired input expansion","CHECK","EURO 76 catalogue lists wired ZEM8 expansion. Confirm exact ZEM variant, firmware and addressing in the EURO 76 installation/programming guide.","Pyronix EURO 76 product catalogue"],
+["EURO-ZEM32-WE","Wireless expansion","CHECK","EURO 76 catalogue specifies up to 64 wireless zones using two ZEM32-WE modules. Confirm exact firmware and setup menu before fitting.","Pyronix EURO 76 product catalogue"],
+["EURO-OEM8R8T / OEM16R+PSU","Output expansion","CHECK","EURO 76 outputs are expandable. Confirm exact output module, address and power arrangement against the EURO 76 manual; do not assume every EURO 280 accessory is supported.","Pyronix EURO 76 product catalogue"],
+["CSL DigiAir dial capture","CSL communicator","CHECK","Use only the CSL profile explicitly listing the exact EURO 76 / 76S model and connection method. Confirm panel firmware and device variant with CSL before wiring.","CSL panel guide directory"]
 ],
 euro280:[
 ["FPRS232-MODEM","Serial interface","OK","Pyronix catalogue lists FPRS232 for EURO 280. CSL's EURO 280 RS232 guide identifies the FPRS232 module and a 3-wire serial connection.","Pyronix product catalogue; CSL EURO 280 RS232 guide"],
@@ -117,9 +121,13 @@ euro280:[
 ["CSL dial capture","CSL communicator","CHECK","Use the dedicated EURO 280 CSL panel guide and correct MCM/line interface. Do not reuse EURO 46 or Enforcer terminal assumptions.","CSL EURO 280 guide"]
 ],
 x280:[
-["InSite Pro Cloud","Remote programming / management","OK","Pyronix lists Enforcer X280 as supported by InSite Pro Cloud. This is a cloud management route, not proof that legacy EURO 280 cards fit.","Pyronix InSite Pro Cloud compatibility"],
-["Plug-on communication cards","Communications","CHECK","Do not reuse EURO 280 FPRS232 or older DIGI compatibility without an X280-specific hardware matrix. Verify exact X280 part numbers and firmware.","Pyronix X280 installation documentation required"],
-["CSL communicator","CSL communicator","CHECK","Only select a CSL interface if CSL publishes a guide for the exact Enforcer X280 model and firmware. Do not substitute EURO 280 guide.","CSL panel guides"]
+["ENFX-COMM-WIFI","Communications / Wi-Fi","OK","Dedicated Enforcer X280 Wi-Fi module, partcode ENFX-COMM-WIFI. It must be fitted in COMM 1; only one Wi-Fi module per system. The antenna must be positioned away from the metal enclosure.","Enforcer X280 Installation Manual, Wi-Fi module section"],
+["ENFX-COMM-4G/SIM","Communications / cellular","OK","Dedicated Enforcer X280 4G/2G module, partcode ENFX-COMM-4G/SIM. It may be fitted in COMM 1 or COMM 2; up to two cellular modules may be used subject to panel design.","Enforcer X280 Installation Manual, cellular module section"],
+["Onboard Ethernet","Communications / LAN","OK","Ethernet port is built into the X280 PCB; no DIGI-LAN card is required. Supports IP signalling and InSite Pro Local / Cloud as described by Pyronix.","Enforcer X280 Installation Manual, PCB overview"],
+["EURO-ZEM8 / RS485 input expanders","Wired input expansion","CHECK","X280 supports RS485 bus expansion, but confirm exact ZEM model, bus and firmware in the X280 compatibility table before fitting. Do not use Enforcer V10 address assumptions.","Enforcer X280 Installation Manual"],
+["EURO-ZEM32-WE","Wireless expansion","CHECK","Confirm exact X280 wireless expansion support and firmware in the X280 manual. Do not assume Enforcer V10/V11 ZEM32-WE menus apply.","Enforcer X280 Installation Manual"],
+["RS485 output expanders","Output expansion","CHECK","X280 catalogue states up to 16 PGM expanders. Select only the exact output expander part numbers approved in the X280 manual; do not assume EURO-OEM compatibility.","Pyronix Enforcer X280 product catalogue and installation manual"],
+["CSL communicator / third-party ATE","External signalling","CHECK","X280 has dedicated communications paths and ATE outputs. Use a CSL profile specifically listing Enforcer X280; legacy FPRS232 / EURO 280 guides are not applicable.","CSL panel guide directory; Enforcer X280 Installation Manual"]
 ]
 };
 const panelNames={enf9:"Enforcer V9",enf10:"Enforcer V10",enf11:"Enforcer V11",euro46v10:"EURO 46 V10",euro76s:"EURO 76 / 76S",euro280:"EURO 280 (legacy)",x280:"Enforcer X280"};
