@@ -71,8 +71,12 @@ const commonSteps=[
 ];
 const moduleData={
 enf9:[
-["Enforcer V9 compatible ZEM / I/O options","Expansion","CHECK","Do not assume V10 ZEM menu or module compatibility applies to V9. Confirm exact V9 manual, module part number and PCB revision before fitting.","Pyronix Enforcer V9 installation / programming documentation"],
-["DIGI / plug-on communication cards","Communications","CHECK","The current Pyronix catalogue compatibility matrix retrieved here does not establish a complete V9 card matrix. Confirm exact part number and generation in the V9 manual.","Pyronix product catalogue"]
+["DIGI-LAN / DIGI-GPRS / DIGI-GPRS+SIM","Communications","CHECK","Older Enforcer hardware revisions may use different communication module variants. Confirm the exact Enforcer V9 PCB and firmware against the matching V9 communications guide; do not use V10/V11 card assumptions.","Pyronix Enforcer V9 / legacy Enforcer documentation required"],
+["DIGI-WIFI / DIGI-WIFI/XA","Communications","CHECK","The Wi-Fi module variant is panel-generation specific. Confirm exact PCB, module partcode and connector arrangement in the V9 manual before fitting.","Pyronix Enforcer V9 documentation required"],
+["EURO-ZEM8 / ZEM8+","Wired input expansion","CHECK","Enforcer family manuals describe wired ZEM expansion, but V9 revision support and programming menu must be checked against the exact V9 manual.","Pyronix Enforcer V9 installation manual required"],
+["EURO-ZEM32-WE","Wireless expansion","CHECK","Do not assume the V10/V11 wireless ZEM menu is present on every V9 revision. Verify exact firmware and supported device count first.","Pyronix Enforcer V9 programming manual required"],
+["EURO-OEM8R8T / OEM16R+PSU","Output expansion","CHECK","Confirm exact V9 output-expander compatibility, bus wiring and powered module restrictions from the matching V9 manual.","Pyronix Enforcer V9 installation manual required"],
+["I/O Board","Inputs / outputs","CHECK","Confirm exact V9 I/O board hardware and wiring revision before selecting. Do not use V10/V11 terminal assumptions.","Pyronix Enforcer V9 installation manual required"]
 ],
 enf10:[
 ["DIGI-WIFI (Enforcer variant)","Communications / app","OK","The Pyronix catalogue lists the Enforcer-specific DIGI-WIFI as compatible with Enforcer V10. It was supplied as standard with some V10 kits; check whether one is already fitted. The V10 uses one plug-on modem position.","Pyronix Enforcer V10 communications guide and catalogue"],
@@ -90,10 +94,18 @@ enf10:[
 ["CSL DigiAir Wi-Fi / LAN / GPRS","ARC signalling","CHECK","Pyronix states Enforcer compatibility with CSL DigiAir Pyronix variants. The exact DigiAir SKU and ARC commissioning profile must be confirmed with CSL / the ARC; do not confuse it with the panel's app modem.","Enforcer installation manual and CSL product guide"]
 ],
 enf11:[
-["On-board Wi-Fi","Communications","OK","Pyronix catalogue indicates Wi-Fi is now onboard for Enforcer V11. Configure the integrated Wi-Fi; do not add a V10 Wi-Fi card by assumption.","Pyronix product catalogue"],
-["DIGI-LAN","Communications","CHECK","The catalogue matrix shows a listed LAN option for V11. Confirm exact card suffix, PCB and firmware before fitting.","Pyronix product catalogue"],
-["DIGI-GPRS / cellular options","Communications","CHECK","Catalogue indicates supported cellular communication family; verify exact card variant and availability for the V11 revision.","Pyronix product catalogue"],
-["ZEM / I/O expansion","Expansion","CHECK","No complete V11 module matrix is established in the sources currently attached to this guide. Confirm each part number against the V11 installation manual before selecting.","Pyronix V11 installation documentation required"]
+["On-board Wi-Fi","Communications / app","OK","Wi-Fi is built into the Enforcer V11 PCB; there is no separate DIGI-WIFI card to fit. Configure onboard Wi-Fi using the V11 communications guide.","Pyronix Enforcer V11 product catalogue and installation guide"],
+["DIGI-LAN","Communications / app / ARC","OK","Pyronix catalogue compatibility matrix lists DIGI-LAN for Enforcer V11. Confirm exact module partcode and firmware.","Pyronix UK product catalogue"],
+["DIGI-GPRS","Communications / app / ARC","OK","Pyronix catalogue lists DIGI-GPRS for Enforcer V11. Confirm SIM/network service and exact card version.","Pyronix UK product catalogue"],
+["DIGI-GPRS+SIM","Communications / app / ARC","OK","Pyronix catalogue lists DIGI-GPRS+SIM for Enforcer V11. Confirm supplied SIM service and exact module revision.","Pyronix UK product catalogue"],
+["DIGI-1200 (PSTN)","Communications / ARC","LEGACY","Pyronix catalogue lists DIGI-1200 for V11. PSTN is legacy; confirm a working analogue line and current support before specifying.","Pyronix UK product catalogue"],
+["DIGI-PSTN/VOICE","Communications / ARC / voice","LEGACY","Pyronix catalogue lists DIGI-PSTN/VOICE for V11. Legacy PSTN / voice service; verify analogue line and current support.","Pyronix UK product catalogue"],
+["EURO-ZEM8 / EURO37R","Wired input expansion","OK","V11 programming guide supports ZEM8 / EURO37R type at assigned ZEM addresses. Confirm exact hardware variant and bus wiring in V11 installation guide.","Enforcer V11 Installation and Programming Guides"],
+["EURO-ZEM32-WE","Wireless expansion","OK","V11 programming guide includes EURO-ZEM32-WE and wireless ZEM addressing. Confirm software version and radio device capacity in the V11 guide.","Enforcer V11 Installation and Programming Guides"],
+["EURO-OEM8R8T","Output expansion","OK","V11 installation guide shows I/O board connected to EURO-OEM8R8T. One output expander; configure using V11 output module menu.","Enforcer V11 Installation and Programming Guides"],
+["EURO-OEM16R+PSU","Powered output expansion","CHECK","V11 installation guide warns D2+ must not be connected when using EURO-OEM16R+PSU. Confirm exact board and approved compatibility before fitting.","Enforcer V11 Installation Guide"],
+["I/O Board","Inputs / outputs","OK","V11 installation guide identifies the I/O board for zones 33–34 and output functions. Follow V11-specific wiring diagram.","Enforcer V11 Installation Guide"],
+["CSL DigiAir Pyronix (Wi-Fi / LAN / GPRS)","ARC signalling + app","CHECK","The Enforcer installation guide identifies CSL DigiAir Pyronix variants. Confirm exact CSL part number and V11-specific setup procedure with CSL / ARC.","Pyronix Enforcer Installation Guide and CSL guide"]
 ],
 euro46v10:[
 ["DIGI-LAN","Communications","OK","Pyronix catalogue lists DIGI-LAN for EURO 46 V10 family. Check exact suffix and panel loom.","Pyronix product catalogue"],
