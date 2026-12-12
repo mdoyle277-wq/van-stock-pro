@@ -265,8 +265,8 @@ async function deleteNote(id){
 }
 panelSelect.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
 firmwareSelect.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
-notePanel.addEventListener("change",()=>{refreshNoteSelectors();loadNotes();});
-noteFirmware.addEventListener("change",loadNotes);
+notePanel.addEventListener("change",()=>{panelSelect.value=notePanel.value;panelSelect.dispatchEvent(new Event("change"));});
+noteFirmware.addEventListener("change",()=>{firmwareSelect.value=noteFirmware.value;firmwareSelect.dispatchEvent(new Event("change"));});
 noteModule.addEventListener("change",loadNotes);
 saveButton.addEventListener("click",saveNote);
 cancelButton.addEventListener("click",clearEditor);
