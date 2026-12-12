@@ -12,7 +12,7 @@
 <div class="grid">
 <label class="tile">Panel model<select id="commPanel" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)">
 <option value="enf32">Enforcer 32-WE / V9</option><option value="enf10" selected>Enforcer V10</option><option value="enf11">Enforcer V11</option><option value="euro46v10">Euro 46 V10</option><option value="euro46s">Euro 46S</option><option value="euro76">Euro 76</option><option value="euro162">Euro 162</option><option value="euro280">Euro 280</option></select></label>
-<label class="tile">Firmware version<select id="commFirmware" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)"></select></label>
+<label class="tile">Exact firmware version<input id="commFirmware" type="text" placeholder="Enter the full version shown on the panel" autocomplete="off" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;background:#0b1220;color:#f3f6fb;border:1px solid var(--line)"></label>
 </div>
 <div id="commResult" aria-live="polite" class="tile" style="margin-top:12px"></div>
 </section>
@@ -33,11 +33,10 @@ const panel=document.getElementById("commPanel"),fw=document.getElementById("com
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let selectedCard=-1,stepIndex=0;
 function render(){
- const d=panels[panel.value],previousFirmware=fw.value;
- fw.innerHTML=d.fw.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
- if(d.fw.includes(previousFirmware))fw.value=previousFirmware;
+ const d=panels[panel.value];
+ fw.value="";
  selectedCard=-1;stepIndex=0;
- showCards(d);
+ out.innerHTML='<p class="muted">Enter the full firmware version from the panel before viewing compatible communication options. Compatibility is checked against the selected panel model and the manufacturer documentation available for this guide.</p>';
 }
 function showCards(d){
  out.innerHTML='<h3>'+esc(d.name)+' – matching communication cards and routes</h3><p><span class="tag">Selected firmware: '+esc(fw.value)+'</span></p><p class="muted small">Choose a card below to open its installation and programming walkthrough. Options requiring confirmation are clearly identified; the list is not permission to fit an unverified part.</p><div class="grid" id="compatibleCards"></div><p class="small muted">If the exact firmware suffix or card part number is not listed in the current Pyronix/CSL documentation, stop and obtain manufacturer confirmation before fitting.</p>';
@@ -97,7 +96,7 @@ function showCardGuide(d,card){
  out.querySelector("#backToCardsBottom").addEventListener("click",e=>{e.preventDefault();back();});
 }
 panel.addEventListener("change",render);
-fw.addEventListener("change",()=>{const d=panels[panel.value];selectedCard=-1;stepIndex=0;showCards(d);});
+fw.addEventListener("input",()=>{const d=panels[panel.value];selectedCard=-1;stepIndex=0;if(fw.value.trim().length<2){out.innerHTML='<p class="muted">Enter the full firmware version from the panel to continue.</p>';return;}showCards(d);});
 render();
 })();
 </script>
