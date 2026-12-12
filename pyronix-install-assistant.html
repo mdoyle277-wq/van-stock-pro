@@ -130,10 +130,16 @@ euro76s:[
 ["CSL DigiAir dial capture","CSL communicator","CHECK","Use only the CSL profile explicitly listing the exact EURO 76 / 76S model and connection method. Confirm panel firmware and device variant with CSL before wiring.","CSL panel guide directory"]
 ],
 euro280:[
-["FPRS232-MODEM","Serial interface","OK","Pyronix catalogue lists FPRS232 for EURO 280. CSL's EURO 280 RS232 guide identifies the FPRS232 module and a 3-wire serial connection.","Pyronix product catalogue; CSL EURO 280 RS232 guide"],
-["FPPSTN-MODEM","PSTN interface","CHECK","Catalogue lists this for EURO 280. Check current availability, line type and exact installation instructions; legacy PSTN is not recommended for future installations.","Pyronix product catalogue"],
+["FPRS232-MODEM","Serial interface / ARC","OK","Pyronix catalogue lists FPRS232 for EURO 280. CSL's EURO 280 RS232 guide identifies the FPRS232 module and a 3-wire serial connection.","Pyronix EURO 280 Installation Manual; CSL EURO 280 RS232 guide"],
+["FPPSTN-MODEM","PSTN interface","LEGACY","Catalogue lists this for EURO 280. Check current availability, line type and exact installation instructions; legacy PSTN is not recommended for future installations.","Pyronix EURO 280 Installation Manual"],
+["EURO-ZEM8 / ZEM8+ / ZEM8+PSU","Wired input expansion","OK","Official EURO 280 installation manual shows EURO-ZEM8, ZEM8+ and ZEM8+PSU on the RS485 bus. The manual lists up to 30 for several wired ZEM variants; confirm PSU and addressing details in the manual.","Pyronix EURO 280 Installation Manual"],
+["EURO-ZEM32-WE","Wireless expansion","OK","EURO 280 bus diagram lists EURO-ZEM32-WE, with up to three modules. Confirm wireless zone capacity and address allocation in the manual.","Pyronix EURO 280 Installation Manual"],
+["EURO-OEM8R8T","Output expansion","OK","EURO 280 bus diagram lists EURO-OEM8R8T output modules. Follow exact address and bus wiring diagrams.","Pyronix EURO 280 Installation Manual"],
+["EURO-OEM16R+PSU","Powered output expansion","OK","EURO 280 bus diagram lists EURO-OEM16R+PSU. Follow the module's own power and D2+ wiring restrictions.","Pyronix EURO 280 Installation Manual"],
+["EURO-LCDPZ / EURO-LCD MAX","Keypad / system peripheral","OK","The EURO 280 bus diagram lists these keypad families. Confirm keypad type, address and maximum quantity in the panel manual.","Pyronix EURO 280 Installation Manual"],
+["EURO-PROXI / EURO-PROXE","Reader peripheral","OK","The EURO 280 bus diagram lists proximity readers. Follow the reader-specific wiring, address and access-control programming instructions.","Pyronix EURO 280 Installation Manual"],
 ["CSL DualCom Pro RS232","CSL communicator","OK","CSL's dedicated EURO 280 guide specifies the FPRS232 module and RS232 wiring. Follow the CSL guide's panel programming and firmware requirements.","CSL EURO 280 RS232 guide"],
-["CSL dial capture","CSL communicator","CHECK","Use the dedicated EURO 280 CSL panel guide and correct MCM/line interface. Do not reuse EURO 46 or Enforcer terminal assumptions.","CSL EURO 280 guide"]
+["CSL dial capture","CSL communicator","CHECK","Use the dedicated EURO 280 CSL panel guide and correct interface. Do not reuse EURO 46 or Enforcer terminal assumptions.","CSL EURO 280 guide"]
 ],
 x280:[
 ["ENFX-COMM-WIFI","Communications / Wi-Fi","OK","Dedicated Enforcer X280 Wi-Fi module, partcode ENFX-COMM-WIFI. It must be fitted in COMM 1; only one Wi-Fi module per system. The antenna must be positioned away from the metal enclosure.","Enforcer X280 Installation Manual, Wi-Fi module section"],
