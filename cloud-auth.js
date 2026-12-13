@@ -1405,6 +1405,7 @@ async function refreshAccessPanel() {
     if (mineError) throw mineError;
     if (refreshSequence !== accessRefreshSequence) return;
     if (!mine?.length) {
+      document.body.classList.remove("cloud-admin");
       accessPanel.hidden = true; activeWorkspaceId = null; activeWorkspaceRole = null; return;
     }
     const workspaceIds = [...new Set(mine.map(row => row.workspace_id))];
@@ -1432,6 +1433,8 @@ async function refreshAccessPanel() {
     }
     activeWorkspaceId = selected.workspace_id;
     activeWorkspaceRole = selected.role;
+    // Developer tools are fail-closed and follow the currently selected workspace role.
+    document.body.classList.toggle("cloud-admin", ["owner", "admin"].includes(String(selected.role || "").toLowerCase()));
     // Every authorised workspace member publishes their own online presence;
     // only Owner/Admin clients render the user-monitoring panel below.
     await startAppPresence(activeWorkspaceId, selected.role);
@@ -1497,6 +1500,7 @@ async function refreshAccessPanel() {
     accessNotice("Workspace access loaded. " + uniqueMembers.length + " authorised account(s), " + pendingTotal + " pending registration(s).", "success");
   } catch (error) {
     if (refreshSequence !== accessRefreshSequence) return;
+    document.body.classList.remove("cloud-admin");
     accessPanel.hidden = false;
     accessNotice("Could not load user access: " + (error?.message || "Unknown error") + ". Check the workspace_members table and its access policies.", "error");
   }
