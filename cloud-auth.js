@@ -1491,6 +1491,8 @@ async function refreshAccessPanel() {
       const tr = document.createElement("tr"); const td = document.createElement("td");
       td.colSpan = 5; td.textContent = "No members found."; tr.append(td); accessBody.append(tr);
     }
+    // Apply the latest Presence snapshot after the member rows and dots exist.
+    renderActiveUsers();
     const pendingTotal = Array.isArray(accessData?.pending) ? accessData.pending.length : 0;
     accessNotice("Workspace access loaded. " + uniqueMembers.length + " authorised account(s), " + pendingTotal + " pending registration(s).", "success");
   } catch (error) {
