@@ -75,7 +75,7 @@ function calculate(){
  if(d>40){
    if(rate!==null&&rate>5)indepth.push('System has more than 40 detectors and the annual rate exceeds 5 per 100.');
    if(repeatYear>2)indepth.push('More than two false alarms from one MCP, detector or detector location in the rolling 12 months.');
- }else if(d>0&&allYear>2){
+ }else if(allYear>2){
    // For systems with 40 or fewer detectors, the rolling-year total includes all false-alarm sources.
    indepth.push('System has 40 or fewer automatic detectors and more than two false alarms in the rolling 12 months. Check the total false-alarm log, including MCP activations.');
  }
