@@ -1203,9 +1203,21 @@ let appPresenceWorkspaceId = null;
 let appPresenceRefreshTimer = null;
 
 function renderActiveUsers() {
-  if (!activeUsersBody || !appPresenceChannel) return;
+  if (!appPresenceChannel) return;
   const state = appPresenceChannel.presenceState();
   const users = Object.values(state).flat().filter(user => user?.user_id);
+  const onlineUserIds = new Set(users.map(user => user.user_id));
+  // The authorised-user dots reflect live Supabase Presence, not membership.
+  document.querySelectorAll("[data-vsp-presence-user-id]").forEach(dot => {
+    const online = onlineUserIds.has(dot.getAttribute("data-vsp-presence-user-id"));
+    dot.title = online ? "Online now" : "Offline";
+    dot.setAttribute("aria-label", online ? "Online now" : "Offline");
+    dot.style.background = online ? "#22c983" : "#ef4444";
+    dot.style.boxShadow = online
+      ? "0 0 0 3px rgba(34,201,131,.14)"
+      : "0 0 0 3px rgba(239,68,68,.14)";
+  });
+  if (!activeUsersBody) return;
   const unique = new Map();
   for (const user of users) unique.set(user.session_id || user.user_id, user);
   activeUsersBody.replaceChildren();
@@ -1450,9 +1462,10 @@ async function refreshAccessPanel() {
       const emailCell = document.createElement("td");
       const accountDetails = (accessMembers || []).find(user => user.user_id === member.user_id);
       const workspaceDot = document.createElement("span");
-      workspaceDot.title = "Has workspace access";
-      workspaceDot.setAttribute("aria-label", "Has workspace access");
-      workspaceDot.style.cssText = "display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;background:#22c983;box-shadow:0 0 0 3px rgba(34,201,131,.14);margin-right:9px;vertical-align:middle";
+      workspaceDot.setAttribute("data-vsp-presence-user-id", member.user_id);
+      workspaceDot.title = "Offline";
+      workspaceDot.setAttribute("aria-label", "Offline");
+      workspaceDot.style.cssText = "display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.14);margin-right:9px;vertical-align:middle";
       const emailText = document.createElement("span");
       emailText.textContent = accountDetails?.email || "(email unavailable)";
       emailText.style.cssText = "overflow-wrap:anywhere";
