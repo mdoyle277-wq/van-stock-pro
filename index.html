@@ -1307,6 +1307,38 @@ function openFireAlarmTool(key){
   $s('vspSpacingCopy').addEventListener('click',()=>{if(!spacingCopy){calculateSpacing();if(!spacingCopy)return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(spacingCopy).then(()=>alert('Spacing calculation copied.')).catch(()=>alert(spacingCopy));else alert(spacingCopy)});
  }else{
   content.innerHTML='<p>'+guide.intro+'</p>'+guide.sections.map(section=>'<div class="panel" style="padding:12px;margin:0"><strong>'+section[0]+'</strong><ul style="margin:8px 0 0;padding-left:20px">'+section[1].map(item=>'<li style="margin:5px 0">'+item+'</li>').join('')+'</ul></div>').join('');
+  if(key==='service'){
+   content.innerHTML+='<div class="panel" id="vspCertificateCopyPanel" style="padding:14px;margin:10px 0 0"><strong style="font-size:16px">📋 BS 5839-1:2025 certificate wording template</strong><p class="sub" style="margin:6px 0 12px">Choose the clause and situation, edit the wording to match the actual work, then copy it into the relevant certificate or service report.</p><label class="fieldlabel" for="vspCertClause">Clause / work type</label><select class="field" id="vspCertClause"><option value="43">Clause 43 — Inspection and servicing (general)</option><option value="43.2">Clause 43.2 — Periodic inspection and test of the system</option><option value="45">Clause 45 — Extensions</option><option value="46">Clause 46 — Modifications</option></select><label class="fieldlabel" for="vspCertSituation" style="margin-top:10px">Quick wording</label><select class="field" id="vspCertSituation"></select><label class="fieldlabel" for="vspCertText" style="margin-top:10px">Editable certificate wording</label><textarea class="field" id="vspCertText" rows="6" style="min-height:140px;resize:vertical"></textarea><div class="entryactions" style="margin-top:9px"><button type="button" id="vspCertCopy">Copy wording</button><button type="button" class="secondary" id="vspCertReset">Reset wording</button></div><div class="notice" id="vspCertCopyStatus" aria-live="polite">Check and replace every [bracketed] field before issuing a certificate.</div><div class="notice">Important: Clause 45 and Clause 46 concern extension/modification work and require the appropriate extension or modification certification. They are not routine service-visit clauses. Existing system variations should be identified separately and recorded in the logbook as applicable.</div></div>';
+   const certWording={
+    '43':[
+     ['General service record','Inspection and servicing carried out in accordance with the applicable recommendations of BS 5839-1:2025 Clause 43. Details of the inspection, tests, results, defects and any limitations are recorded in this report.'],
+     ['Existing system variation','Existing system variation/non-conformity observed: [describe the condition] at [location]. This is an existing system condition and was not introduced by this service visit. Reported to [responsible person] and recorded in the system logbook as applicable.']
+    ],
+    '43.2':[
+     ['All recommended checks completed','No variations from the applicable recommendations of BS 5839-1:2025 Clause 43.2.'],
+     ['Some detectors inaccessible','Detectors in [areas/locations] were not tested because access was unavailable. Access and testing remain outstanding and should be arranged.'],
+     ['Some devices not tested','The following devices were not tested: [device references and locations]. Reason: [reason]. These tests remain outstanding and should be completed when practicable.'],
+     ['Testing restricted by customer','Testing was restricted at the request of [customer/responsible person] to [agreed areas/devices]. The following tests were not completed: [details]. The outstanding tests have been brought to the attention of [responsible person].'],
+     ['Existing system deviation','Existing system variation/non-conformity identified: [describe the deviation] at [location]. This is a pre-existing system condition, not a variation created by this service visit. Reported to [responsible person] and recorded in the logbook as applicable (Clause 48.1).']
+    ],
+    '45':[
+     ['Extension — scope and completion','Extension to the existing fire detection and alarm system: [describe scope and locations]. The new work has been assessed, installed and inspected/tested within the agreed scope against the applicable recommendations of BS 5839-1:2025. Any effect on the existing system, limitations and outstanding actions are recorded here: [details].'],
+     ['Extension — existing system deviation','Existing system variation/non-conformity noted during extension works: [describe condition and location]. The condition relates to the pre-existing system; the new extension work and any impact on the existing system have been assessed and recorded. Further action: [details].']
+    ],
+    '46':[
+     ['Modification — scope and completion','Modification to the fire detection and alarm system: [describe the change, reason and locations/equipment affected]. Post-modification inspection and testing completed: [details/results]. Any outstanding defects, limitations or actions: [details].'],
+     ['Modification — redundant equipment','Equipment made redundant by this modification: [identify devices/interfaces and locations]. Redundant equipment has been [removed where practicable / clearly identified as no longer in use]. Updated records and post-modification test results: [details].'],
+     ['Modification — firmware/software update','Control and indicating equipment firmware/software updated: [panel make/model, previous version and new version]. Treated as a system modification. Post-update checks and functional tests completed: [details/results].']
+    ]
+   };
+   const clause=$('vspCertClause'),situation=$('vspCertSituation'),certText=$('vspCertText'),status=$('vspCertCopyStatus');
+   function loadCertWording(){const list=certWording[clause.value]||[];situation.innerHTML=list.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('');certText.value=list[0]?.[1]||'';status.textContent='Check and replace every [bracketed] field before issuing a certificate.'}
+   clause.addEventListener('change',loadCertWording);
+   situation.addEventListener('change',()=>{const item=(certWording[clause.value]||[])[Number(situation.value)];if(item)certText.value=item[1];status.textContent='Wording loaded. Edit the bracketed fields to match the actual site and work.'});
+   $('vspCertCopy').addEventListener('click',async()=>{const value=certText.value.trim();if(!value){status.textContent='There is no wording to copy.';return}try{await navigator.clipboard.writeText(value);status.textContent='Wording copied. Check all details before issuing.'}catch(e){certText.focus();certText.select();status.textContent='Select the wording above and use your device’s Copy command.'}});
+   $('vspCertReset').addEventListener('click',loadCertWording);
+   loadCertWording();
+  }
  }
  panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
