@@ -21,6 +21,7 @@
 <div><label class="fieldlabel" for="falseAlarms">Automatic-detector false alarms (last 12 months)</label><input class="field" id="falseAlarms" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 4"></div>
 <div><label class="fieldlabel" for="detectors">Automatic fire detector count</label><input class="field" id="detectors" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 120"></div>
 <div><label class="fieldlabel" for="sinceService">All false alarms since last service (all sources)</label><input class="field" id="sinceService" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 3"></div>
+<div><label class="fieldlabel" for="allYear">All false alarms in last 12 months (including MCPs)</label><input class="field" id="allYear" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 5"></div>
 <div><label class="fieldlabel" for="repeatSince">Most false alarms from one MCP/detector since last service (exclude good intent)</label><input class="field" id="repeatSince" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2"></div>
 <div><label class="fieldlabel" for="repeatYear">Most false alarms from one device/location (last 12 months)</label><input class="field" id="repeatYear" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 3"></div>
 <div><label class="fieldlabel" for="unwantedSignals">Unwanted fire alarm signals in last 12 months</label><input class="field" id="unwantedSignals" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 1"></div>
@@ -53,14 +54,14 @@
 const $=id=>document.getElementById(id);
 function calculate(){
  const n=Number($('falseAlarms').value),d=Number($('detectors').value);
- const ids=['sinceService','repeatSince','repeatYear','unwantedSignals'];
+ const ids=['sinceService','allYear','repeatSince','repeatYear','unwantedSignals'];
  $('error').classList.add('hidden');$('result').classList.add('hidden');$('reportActions').classList.add('hidden');
  if($('falseAlarms').value===''||!Number.isInteger(n)||n<0){$('error').textContent='Enter a whole number of automatic-detector false alarms in the previous 12 months.';$('error').classList.remove('hidden');return}
  if($('detectors').value===''||!Number.isInteger(d)||d<0){$('error').textContent='Enter the automatic detector count. Enter 0 for a Category M system with no automatic detectors.';$('error').classList.remove('hidden');return}
  for(const id of ids){const v=$(id).value;if(v===''||!Number.isInteger(Number(v))||Number(v)<0){$('error').textContent='Complete all investigation-check fields using whole numbers (zero or more).';$('error').classList.remove('hidden');return}}
  const start=$('periodStart').value,end=$('periodEnd').value;
  if(start&&end&&new Date(start)>new Date(end)){$('error').textContent='The monitoring period end date must be on or after the start date.';$('error').classList.remove('hidden');return}
- const since=Number($('sinceService').value),repeatSince=Number($('repeatSince').value),repeatYear=Number($('repeatYear').value),unwanted=Number($('unwantedSignals').value);
+ const since=Number($('sinceService').value),allYear=Number($('allYear').value),repeatSince=Number($('repeatSince').value),repeatYear=Number($('repeatYear').value),unwanted=Number($('unwantedSignals').value);
  const rate=d>0?100*n/d:null;
  $('rate').textContent=rate===null?'N/A':rate.toFixed(2);
  $('working').textContent=rate===null?'Category M / no automatic detectors: no detector-based rate can be calculated.':'100 × ('+n+' ÷ '+d+') = '+rate.toFixed(2)+' false alarms per 100 automatic fire detectors per annum';
@@ -74,7 +75,7 @@ function calculate(){
  if(d>40){
    if(rate!==null&&rate>5)indepth.push('System has more than 40 detectors and the annual rate exceeds 5 per 100.');
    if(repeatYear>2)indepth.push('More than two false alarms from one MCP, detector or detector location in the rolling 12 months.');
- }else if(d>0&&n+Number($('repeatYear').value)*0>2){
+ }else if(d>0&&allYear>2){
    // For systems with 40 or fewer detectors, the rolling-year total includes all false-alarm sources.
    indepth.push('System has 40 or fewer automatic detectors and more than two false alarms in the rolling 12 months. Check the total false-alarm log, including MCP activations.');
  }
@@ -85,7 +86,7 @@ function calculate(){
  $('result').classList.remove('hidden');$('investigation').classList.remove('hidden');$('reportActions').classList.remove('hidden');
 }
 $('calculate').addEventListener('click',calculate);
-$('reset').addEventListener('click',()=>{['site','visit','periodStart','periodEnd','falseAlarms','detectors','sinceService','repeatSince','repeatYear','unwantedSignals'].forEach(id=>$(id).value='');$('persistent').value='no';$('result').classList.add('hidden');$('investigation').classList.add('hidden');$('reportActions').classList.add('hidden');$('error').classList.add('hidden')});
+$('reset').addEventListener('click',()=>{['site','visit','periodStart','periodEnd','falseAlarms','detectors','sinceService','allYear','repeatSince','repeatYear','unwantedSignals'].forEach(id=>$(id).value='');$('persistent').value='no';$('result').classList.add('hidden');$('investigation').classList.add('hidden');$('reportActions').classList.add('hidden');$('error').classList.add('hidden')});
 $('print').addEventListener('click',()=>{if(!$('result').classList.contains('hidden'))window.print()});
-['falseAlarms','detectors','sinceService','repeatSince','repeatYear','unwantedSignals'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')calculate()}));
+['falseAlarms','detectors','sinceService','allYear','repeatSince','repeatYear','unwantedSignals'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')calculate()}));
 </script></body></html>
