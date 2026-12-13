@@ -342,10 +342,7 @@ body:not(.cloud-admin) #backupAppFunctionality{display:none!important}
 <button class="secondary" type="button" data-fire-tool="cable">Cable sizing reference</button>
 <button class="secondary" type="button" data-fire-tool="sounder">Sounder circuit fault finder</button>
 <button class="secondary" type="button" data-fire-tool="diagnosis">Fire alarm fault diagnosis</button>
-<button class="secondary" type="button" data-fire-tool="bs5839-1">BS 5839-1:2025</button>
-<button class="secondary" type="button" data-fire-tool="bs5839-6" style="grid-column:1/-1">BS 5839-6</button>
 <button class="secondary" type="button" data-fire-tool="address">Address / DIP switch calculator</button>
-<button class="secondary" type="button" id="notifierBlackBookBtn" style="grid-column:1/-1">📘 Search Notifier Black Book</button>
 </div></details>
 <details class="home-group" id="intruderAlarmToolsMenu" style="grid-column:1/-1;width:100%;margin-top:2px">
 <summary>🛡️ Intruder alarm tools</summary>
@@ -1311,7 +1308,6 @@ function openFireAlarmTool(key){
  panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('[data-fire-tool]').forEach(button=>button.addEventListener('click',()=>openFireAlarmTool(button.dataset.fireTool)));
-$('notifierBlackBookBtn').addEventListener('click',()=>window.open('notifier-black-book.html','_blank','noopener'));
 $('closeFireAlarmTool').addEventListener('click',()=>$('fireAlarmToolPanel').hidden=true);
 
 $('closeJobSiteHistory').addEventListener('click',()=>$('jobSiteHistoryPanel').hidden=true);
