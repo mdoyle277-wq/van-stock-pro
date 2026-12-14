@@ -21,6 +21,20 @@ table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;p
 ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anywhere}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.panel{padding:13px}.top{align-items:flex-start}}
 @media print{body{background:#fff;color:#111}.panel,.diagram,.manufacturer-document,.photo-card{background:#fff!important;color:#111!important;border:1px solid #aaa;break-inside:avoid}.photo-card img{max-height:500px}.sub,.small,.note{color:#333!important}.tabs,.back{display:none!important}.tabpanel[hidden]{display:block!important}a{color:#111}}
+
+/* Stock item cards: text-first, user-owned photographs only. */
+.stock-item-list{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.stock-item-card{background:#101b2b;border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:8px}
+.stock-item-card strong{font-size:15px}.stock-item-card p{margin:0;color:var(--muted);font-size:13px}
+.stock-item-card .stock-sku{font-size:11px;color:#9fb2c9}
+.stock-photo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stock-photo-actions button,.stock-photo-actions label{display:inline-flex;align-items:center;justify-content:center;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:9px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.stock-photo-actions input{display:none}
+.stock-user-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}
+.stock-user-photo{border:1px solid #34445b;border-radius:9px;padding:5px;background:#081321;min-width:0}
+.stock-user-photo img{width:100%;height:100px;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.stock-user-photo button{width:100%;margin-top:5px;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:7px;padding:6px;font-size:11px}
+.stock-photo-empty{font-size:12px;color:#8497af}
 </style>
 </head>
 <body>
@@ -84,7 +98,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <div class="panel"><strong>Photo reference only:</strong> These are real installation and device photographs gathered from installer discussions. They show what equipment and wiring look like in practice, but they are not all the same model or wiring configuration. Use the panel and detector terminal labels plus the correct model-specific resistor settings when making connections.</div>
 </section>
 <section class="tabpanel" id="stock" hidden>
-<div class="panel"><h2>Intruder stock — real product and wiring references</h2><p>Matched to items currently listed under Intruder Alarm in Van Stock Pro. These are real product photographs, open PCBs, terminal close-ups and genuine wiring examples. Tap a photo to enlarge it.</p><p class="small">A product photo is not itself a wiring instruction. Always verify the terminal layout and resistor mode for the exact panel and device.</p></div>
+<div class="panel"><h2>Intruder stock — item descriptions and your photographs</h2><p>Descriptions, model numbers and stock references are retained below. Add your own installation or wiring photographs from your phone gallery. Your pictures are private to your signed-in account and sync across your devices.</p><p class="small">JPG, PNG or WEBP · maximum 5 MB per picture. Only your account can view, add or delete its photographs.</p><div id="intruderPhotoStatus" class="small" role="status" aria-live="polite">Checking secure photo storage…</div></div>
 <h3>Wired PIR detectors</h3><div class="photo-grid">
 <figure class="photo-card"><a href="https://disproseg.es/storage/images/image?height=2560&remote=https%3A%2F%2Fdisproseg.es%2FWebRoot%2FStore24%2FShops%2Fa00bb9c7-e367-4cc7-8e46-ea57524294b9%2F5CBA%2FE36E%2F80C1%2F8376%2F8631%2F0A48%2F355B%2F3BE0%2Fdetalle2_2.jpg&shop=a00bb9c7-e367-4cc7-8e46-ea57524294b9&width=1080" target="_blank" rel="noopener"><img src="https://disproseg.es/storage/images/image?height=2560&remote=https%3A%2F%2Fdisproseg.es%2FWebRoot%2FStore24%2FShops%2Fa00bb9c7-e367-4cc7-8e46-ea57524294b9%2F5CBA%2FE36E%2F80C1%2F8376%2F8631%2F0A48%2F355B%2F3BE0%2Fdetalle2_2.jpg&shop=a00bb9c7-e367-4cc7-8e46-ea57524294b9&width=1080" alt="Pyronix KX15DT open detector PCB" loading="lazy"></a><figcaption><strong>PIR DUALTECH KX15DT 15m</strong><span>Open detector showing the actual PCB, microwave module and terminal area. Stock SKU: FPKX15DT3.</span><small>Source: Disproseg · Pyronix KX15DT</small></figcaption></figure>
 <figure class="photo-card"><a href="https://files.ekmcdn.com/dbaaa5/images/pyronix-tmd15-digital-dualtech-non-overlapping-detector-%282%29-24218-p.png?v=7115723E-8F5D-4B31-9919-809738B80127" target="_blank" rel="noopener"><img src="https://files.ekmcdn.com/dbaaa5/images/pyronix-tmd15-digital-dualtech-non-overlapping-detector-%282%29-24218-p.png?v=7115723E-8F5D-4B31-9919-809738B80127" alt="Pyronix TMD15 detector open PCB" loading="lazy"></a><figcaption><strong>PIR CONFIRMED TMD15TM</strong><span>Actual detector internals with terminal strip and PCB components visible. Stock SKU: FPTMD15G3-3.</span><small>Source: CCTV Direct Online · Pyronix TMD15</small></figcaption></figure>
@@ -119,6 +133,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 </div>
 <div class="top"><a class="back" href="./index.html">← Back to Van Stock Pro</a><button class="tab" onclick="window.print()">Print / Save PDF</button></div>
 </main>
+<script type="module" src="./intruder-stock-photos.js?v=20261214-private-photos-v1"></script>
 <script>
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
