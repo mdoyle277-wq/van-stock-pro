@@ -15,12 +15,12 @@ h1{font-size:clamp(22px,4vw,30px);margin:12px 0 4px;letter-spacing:-.03em}.sub{c
 .warning{border-color:#80622c;background:#342a1c}.warning strong{color:var(--amber)}
 h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 7px}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab[aria-pressed=true]{background:#1b493f;border-color:#2d6d5b;color:var(--mint)}
-.tabpanel[hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.diagram{background:#081321;border:1px solid #34445b;border-radius:12px;padding:12px;overflow:auto}.diagram svg{display:block;width:100%;min-width:300px;height:auto}.diagram text{font-family:system-ui,sans-serif;fill:#eef4ff;font-size:13px}.diagram .wire{stroke:#8db8ff;stroke-width:3;fill:none}.diagram .res{fill:#f3c969;stroke:#f3c969;stroke-width:2}.diagram .contact{stroke:#a4e6c1;stroke-width:3;fill:none}.diagram .terminal{fill:#1b493f;stroke:#49a989;stroke-width:1.5}.diagram .note{fill:#aab8ca;font-size:11px}
+.tabpanel[hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.manufacturer-document{background:#081321;border:1px solid #34445b;border-radius:12px;padding:12px;margin:10px 0;overflow:hidden}.manufacturer-document iframe{display:block;width:100%;height:520px;border:0;border-radius:8px;background:#fff}.manufacturer-document p{margin:6px 0}.manufacturer-document a{color:var(--blue);font-weight:700}.manufacturer-document.no-image{min-height:110px}
 table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#263c57;color:#cfe2ff;font-size:11px;font-weight:800}.good{color:var(--mint)}.warn{color:var(--amber)}.small{font-size:12px;color:var(--muted)}
 ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anywhere}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.panel{padding:13px}.top{align-items:flex-start}}
-@media print{body{background:#fff;color:#111}.panel,.diagram{background:#fff!important;color:#111!important;border:1px solid #aaa;break-inside:avoid}.diagram text{fill:#111}.sub,.small,.note{color:#333!important}.tabs,.back{display:none!important}.tabpanel[hidden]{display:block!important}a{color:#111}}
+@media print{body{background:#fff;color:#111}.panel,.diagram,.manufacturer-document{background:#fff!important;color:#111!important;border:1px solid #aaa;break-inside:avoid}.manufacturer-document iframe{height:650px}.sub,.small,.note{color:#333!important}.tabs,.back{display:none!important}.tabpanel[hidden]{display:block!important}a{color:#111}}
 </style>
 </head>
 <body>
@@ -43,28 +43,8 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <tr><td>Euro 46 / 46S / 76</td><td class="warn">Model-specific reference to add</td><td>Confirm PCB and selected wiring mode before using a diagram.</td></tr>
 </tbody></table></div>
 <div class="grid">
-<div class="panel"><h3>Enforcer V10 — wired zone / detector</h3><div class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="Pyronix Enforcer V10 two-resistor alarm and tamper zone diagram">
-<rect class="terminal" x="10" y="80" width="110" height="70" rx="8"/><text x="65" y="107" text-anchor="middle">I/O board</text><text x="65" y="128" text-anchor="middle">Z33 / COM</text>
-<path class="wire" d="M120 100 H185 V72 H250 M120 130 H185 V188 H500"/>
-<rect class="terminal" x="500" y="70" width="110" height="125" rx="8"/><text x="555" y="95" text-anchor="middle">PIR</text><text x="555" y="116" text-anchor="middle">ALARM</text><text x="555" y="173" text-anchor="middle">TAMPER</text>
-<path class="contact" d="M250 72 H285 M325 72 H500 M285 72 L318 55"/>
-<rect class="res" x="335" y="60" width="60" height="24" rx="4"/><text x="365" y="77" text-anchor="middle" fill="#101827">1kΩ</text>
-<path class="contact" d="M250 188 H285 M325 188 H500 M285 188 L318 171"/>
-<rect class="res" x="335" y="176" width="60" height="24" rx="4"/><text x="365" y="193" text-anchor="middle" fill="#101827">1kΩ</text>
-<text class="note" x="250" y="30">Illustrative V10 alarm/tamper resistor arrangement</text><text class="note" x="250" y="225">Use the actual V10 manual diagram and programmed wiring choice.</text>
-</svg></div><p class="small">V10 reference: 1k alarm and 1k tamper. The diagram is a functional illustration; land the resistors and contacts exactly as shown in the correct Pyronix manual.</p></div>
-<div class="panel"><h3>Enforcer V11 — wired zone</h3><div class="diagram">
-<svg viewBox="0 0 620 250" role="img" aria-label="Pyronix Enforcer V11 default resistor reference">
-<rect class="terminal" x="12" y="88" width="115" height="72" rx="8"/><text x="69" y="116" text-anchor="middle">I/O board</text><text x="69" y="137" text-anchor="middle">Zone / COM</text>
-<path class="wire" d="M127 108 H205 V72 H290 M127 140 H205 V190 H500"/>
-<rect class="terminal" x="500" y="70" width="108" height="125" rx="8"/><text x="554" y="96" text-anchor="middle">Detector</text><text x="554" y="118" text-anchor="middle">Alarm</text><text x="554" y="171" text-anchor="middle">Tamper</text>
-<path class="contact" d="M290 72 H330 M385 72 H500 M330 72 L374 54"/>
-<rect class="res" x="330" y="60" width="55" height="24" rx="4"/><text x="357" y="77" text-anchor="middle" fill="#101827">4k7</text>
-<path class="contact" d="M290 190 H330 M385 190 H500 M330 190 L374 172"/>
-<rect class="res" x="330" y="178" width="55" height="24" rx="4"/><text x="357" y="195" text-anchor="middle" fill="#101827">2k2</text>
-<text class="note" x="205" y="28">V11 default values shown for reference</text><text class="note" x="205" y="230">Choose Mode can change the selected resistor values.</text>
-</svg></div><p class="small">V11 installation guide: default 4k7 alarm / 2k2 tamper. The selected values must match the panel's Choose Mode configuration.</p></div>
+<div class="panel"><h3>Enforcer V10 — wired zone / detector</h3><div class="manufacturer-document"><p><strong>Pyronix original wiring diagram — Enforcer V10</strong></p><iframe title="Pyronix Enforcer V10 manufacturer wiring diagram" src="https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads2/594.pdf#page=12" loading="lazy"></iframe><p class="small">Original Pyronix installation reference, printed page 11. Use the manufacturer drawing as the wiring authority.</p><p><a href="https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads2/594.pdf#page=12" target="_blank" rel="noopener">Open original Pyronix PDF at the wiring diagram</a></p></div><p class="small">V10 reference: 1k alarm and 1k tamper. The diagram is a functional illustration; land the resistors and contacts exactly as shown in the correct Pyronix manual.</p></div>
+<div class="panel"><h3>Enforcer V11 — wired zone</h3><div class="manufacturer-document"><p><strong>Pyronix original wiring diagram — Enforcer V11</strong></p><iframe title="Pyronix Enforcer V11 manufacturer wiring diagram" src="https://cdn.dynamictech.uk/Images/Products/alarms/enforcer-v11-installation-guide.pdf#page=12" loading="lazy"></iframe><p class="small">Original Enforcer V11 installation guide, printed page 12. Default values shown by the manufacturer: 4k7 alarm / 2k2 tamper; confirm the programmed Wiring Choice.</p><p><a href="https://cdn.dynamictech.uk/Images/Products/alarms/enforcer-v11-installation-guide.pdf#page=12" target="_blank" rel="noopener">Open original Pyronix PDF at the wiring diagram</a></p></div><p class="small">V11 installation guide: default 4k7 alarm / 2k2 tamper. The selected values must match the panel's Choose Mode configuration.</p></div>
 </div>
 <div class="panel"><h3>Enforcer I/O board — common terminal functions</h3><table><thead><tr><th>Terminal</th><th>Function</th></tr></thead><tbody>
 <tr><td>D1−</td><td>RS485 0V</td></tr><tr><td>D2+</td><td>RS485 +12V</td></tr><tr><td>D3 / D4</td><td>RS485 data A / B</td></tr><tr><td>PGM1</td><td>Programmable output</td></tr><tr><td>BELL / STB</td><td>External sounder bell / strobe outputs</td></tr><tr><td>Z33 / COM / Z34</td><td>Wired inputs and common</td></tr><tr><td>+12V</td><td>Auxiliary 12V supply</td></tr>
@@ -73,24 +53,8 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <section class="tabpanel" id="galaxy" hidden>
 <div class="panel"><h2>Honeywell Galaxy 2 Series — G2-20 / G2-44+</h2><p>Galaxy 2 Series supports Normal Closed, Double Balanced and US End-of-Line modes. The default zone mode is Double Balanced; the default resistor value is 1kΩ, configurable in engineer menu 51.46 (Zone Resistance).</p>
 <div class="grid">
-<div><h3>Double Balanced (default)</h3><div class="diagram"><svg viewBox="0 0 560 230" role="img" aria-label="Galaxy double balanced 1k resistor diagram">
-<rect class="terminal" x="8" y="82" width="95" height="65" rx="8"/><text x="55" y="108" text-anchor="middle">Galaxy</text><text x="55" y="128" text-anchor="middle">Zone / 0V</text>
-<path class="wire" d="M103 99 H165 V68 H230 M103 130 H165 V180 H470"/>
-<path class="contact" d="M230 68 H260 M310 68 H470 M260 68 L300 48"/>
-<rect class="res" x="260" y="56" width="50" height="24" rx="4"/><text x="285" y="73" text-anchor="middle" fill="#101827">1k</text>
-<path class="contact" d="M340 180 H370 M410 180 H470"/>
-<rect class="res" x="370" y="168" width="40" height="24" rx="4"/><text x="390" y="185" text-anchor="middle" fill="#101827">1k</text>
-<rect class="terminal" x="470" y="55" width="82" height="140" rx="8"/><text x="511" y="82" text-anchor="middle">Detector</text><text x="511" y="106" text-anchor="middle">Alarm</text><text x="511" y="161" text-anchor="middle">Tamper</text>
-<text class="note" x="165" y="25">Alarm contact shunted by 1kΩ; 1kΩ series EOL</text><text class="note" x="165" y="215">Functional sketch — follow the Galaxy Figure 7 drawing.</text>
-</svg></div><p class="small">In default DB mode: approximately 1kΩ = normal/closed; 2kΩ = alarm/open. Panel thresholds: 0–700Ω tamper short; 700–1500Ω normal; 1500–11000Ω alarm; above 11000Ω tamper open.</p></div>
-<div><h3>Normal Closed (NC) / US EOL</h3><div class="diagram"><svg viewBox="0 0 560 230" role="img" aria-label="Galaxy NC and US EOL zone reference">
-<rect class="terminal" x="8" y="85" width="95" height="65" rx="8"/><text x="55" y="111" text-anchor="middle">Galaxy</text><text x="55" y="131" text-anchor="middle">Zone / 0V</text>
-<path class="wire" d="M103 102 H205 M103 132 H205 V178 H470 M405 102 H470"/>
-<path class="contact" d="M205 102 H255 M305 102 H405 M255 102 L295 80"/>
-<rect class="terminal" x="470" y="75" width="82" height="120" rx="8"/><text x="511" y="100" text-anchor="middle">Detector</text><text x="511" y="123" text-anchor="middle">NC contact</text>
-<rect class="res" x="410" y="166" width="54" height="24" rx="4"/><text x="437" y="183" text-anchor="middle" fill="#101827">1k</text>
-<text class="note" x="170" y="35">NC: closed contact loop · US EOL: 1kΩ end resistor</text><text class="note" x="170" y="215">Select matching mode in menu 51.46.</text>
-</svg></div><p class="small">NC has no EOL resistor. US EOL uses the selected EOL value at the end of the circuit. Confirm the selected mode before terminating a zone.</p></div>
+<div><h3>Double Balanced (default)</h3><div class="manufacturer-document"><p><strong>Honeywell original wiring diagrams — Galaxy 2 Series</strong></p><iframe title="Honeywell Galaxy 2 Series manufacturer zone wiring diagrams" src="https://www.metrosecurity.co.uk/wp-content/uploads/2021/06/honeywell-galaxy2-install.pdf#page=20" loading="lazy"></iframe><p class="small">Original Honeywell manual, printed page 13: Normal Closed, Double Balanced and US EOL diagrams.</p><p><a href="https://www.metrosecurity.co.uk/wp-content/uploads/2021/06/honeywell-galaxy2-install.pdf#page=20" target="_blank" rel="noopener">Open original Honeywell PDF at the zone diagrams</a></p></div><p class="small">In default DB mode: approximately 1kΩ = normal/closed; 2kΩ = alarm/open. Panel thresholds: 0–700Ω tamper short; 700–1500Ω normal; 1500–11000Ω alarm; above 11000Ω tamper open.</p></div>
+<div><h3>Normal Closed (NC) / US EOL</h3><div class="manufacturer-document"><p><strong>Honeywell original wiring diagrams — Galaxy 2 Series</strong></p><iframe title="Honeywell Galaxy 2 Series manufacturer zone wiring diagrams" src="https://www.metrosecurity.co.uk/wp-content/uploads/2021/06/honeywell-galaxy2-install.pdf#page=20" loading="lazy"></iframe><p class="small">Use the manufacturer's drawing and menu 51.46 setting for the selected zone mode.</p><p><a href="https://www.metrosecurity.co.uk/wp-content/uploads/2021/06/honeywell-galaxy2-install.pdf#page=20" target="_blank" rel="noopener">Open original Honeywell PDF at the zone diagrams</a></p></div><p class="small">NC has no EOL resistor. US EOL uses the selected EOL value at the end of the circuit. Confirm the selected mode before terminating a zone.</p></div>
 </div>
 <h3>Galaxy 2 Series quick checks</h3><ul><li>Menu 51.46 controls zone resistance / wiring mode.</li><li>Onboard zones and RIO zone addresses are different from a simple numbered terminal assumption; check the PCB layout and zone address plan.</li><li>Unused zones in DB or EOL mode require the specified terminating resistor, not an arbitrary link.</li><li>Output 1002 may be configured as a loudspeaker driver by default; do not assume it is a standard switched-negative output.</li></ul>
 </div>
@@ -99,18 +63,8 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <section class="tabpanel" id="basics" hidden>
 <div class="panel"><h2>Common field devices</h2>
 <div class="grid">
-<div><h3>Wired PIR — terminal identification</h3><div class="diagram"><svg viewBox="0 0 560 240" role="img" aria-label="PIR terminals 12V 0V alarm and tamper">
-<rect class="terminal" x="185" y="18" width="190" height="205" rx="12"/><text x="280" y="46" text-anchor="middle">PIR DETECTOR</text>
-<g><rect class="terminal" x="210" y="66" width="140" height="28" rx="5"/><text x="280" y="85" text-anchor="middle">+12V / +</text><rect class="terminal" x="210" y="103" width="140" height="28" rx="5"/><text x="280" y="122" text-anchor="middle">0V / −</text><rect class="terminal" x="210" y="140" width="140" height="28" rx="5"/><text x="280" y="159" text-anchor="middle">ALARM COM / NC</text><rect class="terminal" x="210" y="177" width="140" height="28" rx="5"/><text x="280" y="196" text-anchor="middle">TAMPER T / T</text></g>
-<text class="note" x="12" y="236">Confirm the detector's own terminal legend; some models add NO, LED or remote terminals.</text>
-</svg></div><p class="small">Power pair feeds the detector. Alarm contacts report movement; tamper contacts report cover removal / cable disturbance. Resistor placement depends on the panel's wiring mode.</p></div>
-<div><h3>Magnetic door contact</h3><div class="diagram"><svg viewBox="0 0 560 240" role="img" aria-label="Magnetic contact NC and tamper reference">
-<rect class="terminal" x="25" y="70" width="145" height="85" rx="9"/><text x="97" y="100" text-anchor="middle">CONTACT BODY</text><text x="97" y="124" text-anchor="middle">NC / COM</text>
-<path class="wire" d="M170 92 H245 M170 132 H245"/>
-<path class="contact" d="M245 92 H295 M340 92 H455 M295 92 L330 72"/>
-<rect class="terminal" x="455" y="62" width="90" height="100" rx="8"/><text x="500" y="92" text-anchor="middle">Panel zone</text><text x="500" y="116" text-anchor="middle">input pair</text>
-<text class="note" x="220" y="190">Door closed: magnet holds reed contact in its normal state.</text><text class="note" x="220" y="208">Door open: contact changes state. Confirm NC/NO before wiring.</text>
-</svg></div><p class="small">Use the contact's NC/NO markings and any separate tamper terminals. Do not assume every surface contact has a tamper switch.</p></div>
+<div><h3>Wired PIR — terminal identification</h3><div class="manufacturer-document no-image"><p><strong>Detector terminal reference</strong></p><p>No generic PIR drawing is shown here. Use the terminal diagram supplied for the exact detector make and model (12V, 0V, alarm and tamper terminal positions can vary).</p></div><p class="small">Power pair feeds the detector. Alarm contacts report movement; tamper contacts report cover removal / cable disturbance. Resistor placement depends on the panel's wiring mode.</p></div>
+<div><h3>Magnetic door contact</h3><div class="manufacturer-document no-image"><p><strong>Magnetic contact reference</strong></p><p>No generic contact drawing is shown here. Use the actual contact manufacturer's diagram for the exact model, including its NC/NO and tamper terminals.</p></div><p class="small">Use the contact's NC/NO markings and any separate tamper terminals. Do not assume every surface contact has a tamper switch.</p></div>
 </div>
 <div class="panel"><h3>Keypad / bus wiring — four-wire RS485</h3><table><thead><tr><th>Pyronix Enforcer I/O</th><th>Bus function</th><th>Keypad end</th></tr></thead><tbody><tr><td>D1−</td><td>0V</td><td>D1− / 0V</td></tr><tr><td>D2+</td><td>+12V</td><td>D2+ / +12V</td></tr><tr><td>D3</td><td>Data A</td><td>D3 / A</td></tr><tr><td>D4</td><td>Data B</td><td>D4 / B</td></tr></tbody></table><p class="small">This is the Enforcer I/O board bus naming. Galaxy peripheral bus terminals and polarity must be taken from the exact Galaxy model manual; do not transpose the Pyronix labels.</p></div>
 </section>
@@ -120,7 +74,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <li><a href="https://device.report/m/b8f8b01811539c0a07f133ba80e79fc7e379fb6ba44e5b23c0fdaea6e9d93b6c" target="_blank" rel="noopener">Pyronix Enforcer V11 Installation Guide</a> — selectable EOL values; default 4k7 alarm / 2k2 tamper.</li>
 <li><a href="https://www.manuallib.com/download/HONEYWELL-GALAXY-2-SERIES-INSTALLATION-MANUAL.PDF" target="_blank" rel="noopener">Honeywell Galaxy 2 Series Installation Manual</a> — NC, Double Balanced, US EOL, resistance thresholds and menu 51.46.</li>
 </ul>
-<p class="small">This is a development draft. More panel-specific diagrams, bell-box wiring, RIOs, keypads, relays, outputs and comms connections will be added after checking each manufacturer's exact manual.</p>
+<p class="small">This is a development draft. Further model-specific manufacturer references, bell-box wiring, RIOs, keypads, relays, outputs and comms connections will be added only where the exact manual is available.</p>
 </div>
 <div class="top"><a class="back" href="./index.html">← Back to Van Stock Pro</a><button class="tab" onclick="window.print()">Print / Save PDF</button></div>
 </main>
