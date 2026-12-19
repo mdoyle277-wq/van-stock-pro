@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Development guide for testing sequential confirmed intruder alarm signals to an ARC on Pyronix, Galaxy, Orisec, Texecom and Ajax panels.">
+<title>Confirmed Alarm ARC Test Guide | Van Stock Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#34445b;--text:#eef4ff;--muted:#aab8ca;--blue:#8db8ff;--amber:#f3c969;--red:#ff929c;--mint:#a4e6c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#152641 0,#0b1220 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 18px}
+a.back{display:inline-flex;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#24344b;color:var(--text);font-weight:750}
+h1{font-size:clamp(22px,4vw,30px);margin:12px 0 4px;letter-spacing:-.03em}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 7px}.sub,.muted{color:var(--muted);font-size:13px}
+.panel{background:linear-gradient(145deg,rgba(25,38,58,.96),rgba(17,28,44,.96));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.notice{border-color:#80622c;background:#342a1c}.notice strong{color:var(--amber)}.danger{border-color:#75434a;background:#2e2028}
+label{display:block;font-weight:700;margin:8px 0 5px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);font:inherit}
+button{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#24344b;color:white;font:inherit;font-weight:750}
+.step{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.num{flex:0 0 27px;height:27px;border-radius:8px;background:#24344b;display:grid;place-items:center;font-weight:800;color:#fff}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:12px;color:var(--muted);margin:2px 4px 2px 0}
+.good{color:var(--mint)}.warn{color:var(--amber)}.bad{color:var(--red)}
+details{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:9px 0;background:rgba(12,22,36,.55)}summary{cursor:pointer;font-weight:750}
+.hidden{display:none}.signal{font-family:ui-monospace,monospace;font-size:18px;font-weight:800;letter-spacing:.04em}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+ul{padding-left:21px}li{margin:5px 0}.footer{font-size:12px;color:var(--muted);margin:18px 0}
+@media(min-width:650px){.selects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body><main>
+<div class="top"><a class="back" href="./index.html">← Van Stock Pro</a><span class="tag">DEVELOPMENT GUIDE</span></div>
+<h1>Confirmed Alarm / ARC Testing</h1>
+<div class="sub">Sequential confirmation – engineer reference for Pyronix, Honeywell Galaxy, Orisec, Texecom and Ajax.</div>
+
+<div class="panel notice"><strong>Safety and monitoring first</strong>
+<p>Only test with the customer's authority, a confirmed ARC test arrangement and a safe site. Tell the ARC you are testing a <b>sequential confirmed intruder event</b>, not just a communications test. Confirm the account, test window, areas and agreed test devices. Do not leave the system unmonitored or in engineer mode.</p>
+<p>Use two separate, confirmation-eligible detection devices. The panel must be in a state that permits genuine alarm processing and signalling. Walk-test, soak-test, output-test and communications-test functions do not, by themselves, prove a confirmed alarm has been transmitted.</p></div>
+
+<div class="panel">
+<h2>Choose your panel</h2>
+<div class="selects">
+<div><label for="brand">Manufacturer</label><select id="brand">
+<option value="pyronix">Pyronix</option><option value="galaxy">Honeywell Galaxy</option><option value="orisec">Orisec</option><option value="texecom">Texecom</option><option value="ajax">Ajax</option>
+</select></div>
+<div><label for="model">Panel model / family</label><select id="model"></select></div>
+</div>
+<div id="modelNote" class="muted" style="margin-top:9px"></div>
+</div>
+
+<div id="guide-pyronix" class="guide panel">
+<h2>Pyronix – Enforcer / Euro</h2>
+<p><span class="tag">Enforcer V9</span><span class="tag">Enforcer V10</span><span class="tag">Enforcer V11</span><span class="tag">Euro 46 / 76</span></p>
+<h3>Enforcer: Force Arm on Inputs (two nominated inputs)</h3>
+<p>This engineer function is documented for Enforcer. It allows two nominated inputs to be active during a real set so signalling can be tested on an occupied site. Confirm the exact keypad prompts on the installed firmware.</p>
+<div class="step"><span class="num">1</span><div>Contact the ARC and arrange a live confirmed-alarm test. Confirm the correct account and ask the operator to identify the first alarm and the subsequent confirmed event.</div></div>
+<div class="step"><span class="num">2</span><div>Enter the Engineer code. Clear/acknowledge any displayed faults only if authorised and safe to do so.</div></div>
+<div class="step"><span class="num">3</span><div>At <b>SET SYSTEM?</b>, use the <b>NO</b> key to reach <b>FORCE ARM ON INPUTS</b>.</div></div>
+<div class="step"><span class="num">4</span><div>At <b>FORCE ARM ON 1st INPUT</b>, enter the first detector/input number and press <b>YES</b>.</div></div>
+<div class="step"><span class="num">5</span><div>Enter the second detector/input number and press <b>YES</b>. Select the required area(s) and press <b>YES</b>.</div></div>
+<div class="step"><span class="num">6</span><div>Allow the setting period to finish. The two selected inputs are now active for the test. Activate detector 1, then detector 2 within the programmed confirmation window.</div></div>
+<div class="step"><span class="num">7</span><div>Ask the ARC to read back the event sequence and confirm that the second event was received as confirmed. Unset using the Engineer code if the system was set by the Engineer code.</div></div>
+<div class="panel notice"><strong>Important</strong><p>Do not assume this function itself creates confirmation. The two inputs must be configured as eligible, the confirmation feature and timer must be correctly programmed, and the ARC must receive the correct confirmed event. The Enforcer V10 manual separately describes output type 0006 as a local “Confirmed Any” output test; that is not an ARC confirmed-alarm test.</p></div>
+<h3>Euro 46 / 76</h3><p>Do not use the Enforcer keypad sequence as a Euro procedure. Euro firmware and engineer menus differ. For a genuine ARC test, use the installed Euro model's approved full-set / engineer test method only if its manual explicitly permits real signalling. Otherwise use a normal authorised set and trigger two eligible detectors sequentially. Confirm the exact model and firmware before following a menu sequence.</p>
+</div>
+
+<div id="guide-galaxy" class="guide panel hidden">
+<h2>Honeywell Galaxy – G2-20 / G2 family</h2>
+<p><span class="tag">G2-20</span><span class="tag">G2-44</span><span class="tag">G2-60</span></p>
+<h3>Menu 62 – Full Test</h3>
+<p>Galaxy 2 Series Full Test simulates a full set with one or two selected intruder zones active; other intruder zones are omitted for the test. The manual states that signalling and sounder operation are as for a full set.</p>
+<div class="step"><span class="num">1</span><div>Arrange the ARC test and agree that a confirmed alarm is expected. Confirm the selected zones are in the same relevant area/group and are configured for confirmation.</div></div>
+<div class="step"><span class="num">2</span><div>Enter the Engineer code, then access <b>62 – Full Test</b> from the menu. On the G2-20 menu summary, 62 is a top-level menu option; it is not “menu 60 then 62”.</div></div>
+<div class="step"><span class="num">3</span><div>Scroll to the first detector zone. Check the zone number and descriptor, then press <b>ENT</b> to select it.</div></div>
+<div class="step"><span class="num">4</span><div>At <b>2nd Confirm Zone</b>, select <b>A = Yes</b>. Scroll to the second, different eligible detector zone and press <b>ENT</b>.</div></div>
+<div class="step"><span class="num">5</span><div>The panel omits the other intruder zones and sets instantly, without the normal exit delay. Activate the first selected detector and then the second within the programmed confirmation period.</div></div>
+<div class="step"><span class="num">6</span><div>Have the ARC read back the received events. Confirm the second event is identified as confirmed/verified, not merely a second unconfirmed alarm. Unset the system in the normal manner and confirm restoration.</div></div>
+<div class="panel notice"><strong>Do not confuse the result</strong><p>Menu 62 is a real signalling/full-set test facility, not a guarantee that every configuration will send a confirmed event. If the ARC receives only ordinary intruder events, stop and investigate the confirmation configuration, zone eligibility, group/area mapping, timer and signalling format.</p></div>
+<h3>Galaxy Flex / Dimension</h3><p>Do not assume the G2-20 Menu 62 path is identical on Flex or Dimension. Menu structures, firmware and confirmation options vary. Use the correct model's installation manual. If there is no documented two-zone full-test facility, use a normal authorised set and two eligible devices to prove the ARC event.</p>
+</div>
+
+<div id="guide-orisec" class="guide panel hidden">
+<h2>Orisec – CP series</h2>
+<p><span class="tag">CP-20</span><span class="tag">CP-40</span><span class="tag">CP-60</span><span class="tag">CP-80 / CP-100</span></p>
+<div class="panel notice"><strong>Model-specific engineer sequence required</strong><p>I have not verified a universal Orisec engineer-mode sequence that safely simulates two eligible detector activations and transmits a confirmed event across all CP models and firmware. Do not substitute a walk test, output test or communicator test.</p></div>
+<h3>ARC confirmed-event test</h3>
+<div class="step"><span class="num">1</span><div>Arrange the ARC test and confirm the operator is expecting a sequential confirmed intruder event.</div></div>
+<div class="step"><span class="num">2</span><div>Check the installed CP model, firmware, confirmation time, zone eligibility and area/group allocation against its installation manual.</div></div>
+<div class="step"><span class="num">3</span><div>Unless the exact model manual documents a live-signalling engineer test, fully set the system using an authorised user procedure.</div></div>
+<div class="step"><span class="num">4</span><div>Activate detector 1, then detector 2 within the confirmation period. Ask the ARC to read back the event and its classification.</div></div>
+<div class="step"><span class="num">5</span><div>Unset, restore the system and confirm the ARC has returned the account to normal.</div></div>
+<p class="muted">Do not apply a CP-20/CP-40 menu path to another Orisec model without checking its firmware manual.</p>
+</div>
+
+<div id="guide-texecom" class="guide panel hidden">
+<h2>Texecom – Premier Elite</h2>
+<p><span class="tag">24</span><span class="tag">48</span><span class="tag">64</span><span class="tag">88</span><span class="tag">168</span><span class="tag">640</span></p>
+<h3>Engineer Utilities – Signalling Test</h3>
+<p>Texecom's documented Signalling Test lets you select zones, arm the panel as Engineer and check that selected zone signals reach the monitoring station. This is useful for checking transmission but should <b>not be recorded as proof of a sequential confirmed event</b> unless the ARC specifically confirms that a confirmed event was received.</p>
+<div class="step"><span class="num">1</span><div>Arrange the ARC test and confirm they are ready to identify the event codes.</div></div>
+<div class="step"><span class="num">2</span><div>Enter the Engineer code. Scroll to <b>Engineer Utilities</b> and press <b>YES</b>.</div></div>
+<div class="step"><span class="num">3</span><div>Scroll to <b>Signalling Test</b> and press <b>YES</b>. Select the required area(s).</div></div>
+<div class="step"><span class="num">4</span><div>Scroll through the zones to be included. Press <b>CHIME</b> on each selected zone; an asterisk indicates it is included.</div></div>
+<div class="step"><span class="num">5</span><div>Press <b>YES</b> when the required zones are selected, then press <b>NO</b> to arm the control panel as Engineer.</div></div>
+<div class="step"><span class="num">6</span><div>Activate the selected zones and ask the ARC to confirm the individual signals. Disarm with the Engineer code and restore the system.</div></div>
+<div class="panel notice"><strong>To prove confirmed alarm on Texecom</strong><p>Use the normal authorised full-set sequence and activate two different confirmation-eligible detectors within the configured confirmation period, unless the exact Premier Elite firmware manual documents a dedicated live confirmed-alarm test mode. The Signalling Test alone is not a sequential confirmation test.</p></div>
+</div>
+
+<div id="guide-ajax" class="guide panel hidden">
+<h2>Ajax – Hub family</h2>
+<p><span class="tag">Hub 2</span><span class="tag">Hub 2 Plus</span><span class="tag">Hub Hybrid</span><span class="tag">Hub 2 (4G)</span></p>
+<div class="panel notice"><strong>Use the normal set state</strong><p>Ajax alarm confirmation is controlled through the hub/site configuration and compatible devices. Do not assume an installer/service mode or device test mode will generate a genuine confirmed alarm to the ARC.</p></div>
+<div class="step"><span class="num">1</span><div>Arrange the ARC test. Confirm the site is configured for alarm confirmation and that the chosen devices are eligible under the site's applicable standard and configuration.</div></div>
+<div class="step"><span class="num">2</span><div>In Ajax PRO, verify the alarm confirmation setting, confirmation interval, detector participation and monitoring-station event handling for this specific hub and firmware.</div></div>
+<div class="step"><span class="num">3</span><div>Use an authorised normal set procedure, not a detector test or maintenance mode that inhibits alarm transmission.</div></div>
+<div class="step"><span class="num">4</span><div>Activate two different eligible detectors within the configured interval. Ask the ARC to read back the received confirmed event and its source devices if available.</div></div>
+<div class="step"><span class="num">5</span><div>Unset, check the Ajax event log, restore the site and confirm the ARC has returned the account to normal.</div></div>
+</div>
+
+<div class="panel">
+<h2>What to ask the ARC to confirm</h2>
+<ul>
+<li>They received the first unconfirmed intruder event.</li>
+<li>They received a second event classified as <b>confirmed / verified burglary</b>.</li>
+<li>The correct account, area/partition and zone/device references were received.</li>
+<li>The signal was not merely a test, restore, output or ordinary second intruder event.</li>
+</ul>
+<div class="cols">
+<div><div class="signal">SIA: BV</div><div class="muted">Common SIA event code for verified burglary. Confirm the ARC's exact mapping.</div></div>
+<div><div class="signal">Contact ID: 139</div><div class="muted">Common Contact ID burglary verified code. Confirm the receiver's mapping and panel format.</div></div>
+</div>
+<p class="muted">Never rely on the code alone: ask the ARC to read back the plain-language event description and confirm the account's event mapping.</p>
+</div>
+
+<div class="panel">
+<h2>Engineer test record</h2>
+<label for="testDate">Date / time</label><input id="testDate" type="datetime-local" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text)">
+<label for="arcName">ARC / operator reference</label><input id="arcName" type="text" placeholder="ARC name or operator initials" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text)">
+<label for="zoneOne">Detector 1 / zone</label><input id="zoneOne" type="text" placeholder="Zone number and location" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text)">
+<label for="zoneTwo">Detector 2 / zone</label><input id="zoneTwo" type="text" placeholder="Zone number and location" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text)">
+<label for="arcResult">ARC result / event description</label><textarea id="arcResult" rows="3" placeholder="Record first event, confirmed event code and ARC read-back" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);font:inherit"></textarea>
+<label for="testOutcome">Test outcome</label><select id="testOutcome"><option>Not completed</option><option>Pass – confirmed event received</option><option>Fail – only unconfirmed event received</option><option>Fail – no signal received</option><option>Inconclusive – ARC event mapping unclear</option></select>
+<button type="button" id="copyRecord" style="width:100%;margin-top:10px">Copy test record</button><div id="copyStatus" class="muted" aria-live="polite" style="margin-top:7px"></div>
+</div>
+
+<div class="panel danger"><strong>Restore and hand back</strong>
+<ul><li>Unset the system and clear any active alarm conditions.</li><li>Check event log and confirm no zones remain omitted or isolated.</li><li>Exit engineer mode and restore normal setting operation.</li><li>Contact the ARC and obtain confirmation that test mode is cancelled and monitoring is restored.</li><li>Record any failed or inconclusive signal and do not sign off a confirmed-alarm test as passed.</li></ul></div>
+
+<div class="footer">Development reference only. Always use the current manufacturer installation manual for the exact panel, firmware, regional configuration and applicable standards. No menu sequence should be assumed universal across a product family.</div>
+</main>
+<script>
+const models={
+pyronix:[["Enforcer V9","Enforcer V9"],["Enforcer V10","Enforcer V10"],["Enforcer V11","Enforcer V11"],["Euro 46 / 46 V10","Euro 46"],["Euro 76 / 76 V10","Euro 76"]],
+galaxy:[["Galaxy G2-20","G2-20"],["Galaxy G2-44","G2-44"],["Galaxy G2-60","G2-60"],["Galaxy Flex","Flex"],["Galaxy Dimension","Dimension"]],
+orisec:[["Orisec CP-20","CP-20"],["Orisec CP-40","CP-40"],["Orisec CP-60","CP-60"],["Orisec CP-80","CP-80"],["Orisec CP-100","CP-100"]],
+texecom:[["Premier Elite 24","24"],["Premier Elite 48","48"],["Premier Elite 64","64"],["Premier Elite 88","88"],["Premier Elite 168","168"],["Premier Elite 640","640"]],
+ajax:[["Hub 2","Hub 2"],["Hub 2 Plus","Hub 2 Plus"],["Hub Hybrid","Hub Hybrid"],["Hub 2 (4G)","Hub 2 (4G)"]]
+};
+const notes={
+pyronix:"Enforcer has a documented Force Arm on Inputs engineer function. Euro menus differ; do not apply the Enforcer sequence to Euro.",
+galaxy:"Menu 62 Full Test is documented for Galaxy 2 Series. Flex and Dimension require their own model/firmware manual.",
+orisec:"Use the selected CP model's installation manual. No universal confirmed-alarm engineer test path is asserted here.",
+texecom:"Signalling Test checks selected zone signalling. A genuine sequential confirmed event requires the panel's confirmed-alarm logic to process two eligible activations.",
+ajax:"Use the normal set state and Ajax PRO confirmation configuration. Device test/maintenance modes are not proof of a confirmed ARC event."
+};
+const brand=document.getElementById('brand'),model=document.getElementById('model'),note=document.getElementById('modelNote');
+function refresh(){const b=brand.value;model.innerHTML=models[b].map(x=>'<option value="'+x[1]+'">'+x[0]+'</option>').join('');note.textContent=notes[b];document.querySelectorAll('.guide').forEach(x=>x.classList.add('hidden'));document.getElementById('guide-'+b).classList.remove('hidden')}
+brand.addEventListener('change',refresh);refresh();
+document.getElementById('copyRecord').addEventListener('click',async()=>{const values=['Confirmed alarm ARC test', 'Manufacturer: '+brand.options[brand.selectedIndex].text,'Panel: '+model.options[model.selectedIndex].text,'Date/time: '+document.getElementById('testDate').value,'ARC/operator: '+document.getElementById('arcName').value,'Detector 1: '+document.getElementById('zoneOne').value,'Detector 2: '+document.getElementById('zoneTwo').value,'ARC result: '+document.getElementById('arcResult').value,'Outcome: '+document.getElementById('testOutcome').value].join('\n');try{await navigator.clipboard.writeText(values);document.getElementById('copyStatus').textContent='Test record copied.'}catch(e){document.getElementById('copyStatus').textContent='Copy unavailable on this browser. Select and copy the record manually.'}});
+</script></body></html>
