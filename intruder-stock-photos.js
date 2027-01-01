@@ -362,13 +362,25 @@ async function loadSharedPhotos(card, workspaceId, owner) {
     img.alt = photo.caption || photo.original_name; img.loading = "lazy"; img.title = "Tap to enlarge";
     img.addEventListener("click", () => window.open(img.src, "_blank", "noopener"));
     const caption = document.createElement("textarea"); caption.rows = 2; caption.maxLength = 500;
-    caption.placeholder = "Shared caption"; caption.value = photo.caption || "";
+    caption.placeholder = "Shared caption — add #pyronix, #honeywell, #orisec, #texecom, #ajax or #common";
+    caption.value = photo.caption || "";
+    const tagMatch = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+    tile.dataset.panelType = tagMatch ? (tagMatch[1].toLowerCase()==="galaxy"?"honeywell":tagMatch[1].toLowerCase()) : "common";
+    tile.hidden = tile.dataset.panelType !== (window.activeIntruderPhotoFilter || "common");
+    caption.addEventListener("input", () => {
+      const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+      tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
+      if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
+    });
     const save = button("Save shared caption", async () => {
       try {
         const r = await supabase.from(SHARED_PHOTO_TABLE).update({ caption: caption.value.trim() })
           .eq("id", photo.id).eq("workspace_id", workspaceId);
         if (r.error) throw r.error;
-        statusFor(card, "Shared caption saved for owners and admins.");
+        const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+        tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
+        if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
+        statusFor(card, "Shared caption saved. Hashtag determines the manufacturer menu.");
       } catch (e) { statusFor(card, e.message || "Could not save shared caption.", true); }
     });
     const del = button("Delete shared picture", async () => {
