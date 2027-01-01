@@ -123,6 +123,12 @@ function panelTag(value,title=""){
 function applyIntruderPhotoFilter(type=activePhotoFilter){
  activePhotoFilter=type;
  window.activeIntruderPhotoFilter=type;
+ // Show only the content section belonging to the selected manufacturer.
+ // The existing static sections are Pyronix, Honeywell Galaxy and Common devices.
+ const sectionForType={pyronix:"pyronix",honeywell:"galaxy",common:"basics"};
+ document.querySelectorAll(".tabpanel").forEach(section=>{
+  section.hidden=section.id!==(sectionForType[type]||"");
+ });
  document.querySelectorAll("[data-photo-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.photoFilter===type)));
  photoCards.forEach(card=>{
   const description=card.querySelector("figcaption [data-edit-description]")?.textContent||"";
