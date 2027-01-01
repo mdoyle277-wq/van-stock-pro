@@ -109,14 +109,15 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 const photoCards=[...document.querySelectorAll(".photo-card")];
 let activePhotoFilter="common";
 function panelTag(value,title=""){
- const match=String(value||"").match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
+ const caption=String(value||"").toLowerCase();
+ const match=caption.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
  if(match){const tag=match[1].toLowerCase();return tag==="galaxy"?"honeywell":tag;}
  const name=String(title||"").toLowerCase();
- if(name.includes("pyronix")||name.includes("enforcer"))return "pyronix";
- if(name.includes("honeywell")||name.includes("galaxy"))return "honeywell";
- if(name.includes("orisec"))return "orisec";
- if(name.includes("texecom"))return "texecom";
- if(name.includes("ajax"))return "ajax";
+ if(/pyronix|enforcer/.test(caption+" "+name))return "pyronix";
+ if(/honeywell|galaxy|g\s*2\s*[- ]?\s*20|g2[- ]?20/.test(caption+" "+name))return "honeywell";
+ if(/orisec/.test(caption+" "+name))return "orisec";
+ if(/texecom/.test(caption+" "+name))return "texecom";
+ if(/ajax/.test(caption+" "+name))return "ajax";
  return "common";
 }
 function applyIntruderPhotoFilter(type=activePhotoFilter){
