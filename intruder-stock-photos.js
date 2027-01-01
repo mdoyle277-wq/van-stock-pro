@@ -45,44 +45,87 @@ function photoPicker(labelText, capture = false) {
   label.append(input);
   return { label, input };
 }
-function makePhotoCard(fig, scope, owner) {
+function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override) {
   const cap = fig.querySelector("figcaption");
-  const title = cap?.querySelector("strong")?.textContent?.trim() || "Reference photograph";
-  const desc = cap?.querySelector("span")?.textContent?.trim() || "";
+  const baseTitle = cap?.querySelector("strong")?.textContent?.trim() || "Reference photograph";
+  const baseDesc = cap?.querySelector("span")?.textContent?.trim() || "";
   const source = cap?.querySelector("small")?.textContent?.trim() || "";
-  const sku = (desc.match(/Stock SKUs?:\\s*([^.]*)/i) || [])[1];
-  const key = scope === "stock" ? slug(sku || title) : slug(scope + "-" + (sku || title));
+  const sku = (baseDesc.match(/Stock SKUs?:\s*([^.]*)/i) || [])[1];
+  const key = scope === "stock" ? slug(sku || baseTitle) : slug(scope + "-" + (sku || baseTitle));
+  if (override?.is_removed) return null;
   const card = document.createElement("article");
   card.className = "stock-item-card";
   card.dataset.itemKey = key;
-  const h = document.createElement("strong"); h.textContent = title; h.contentEditable = "true"; h.setAttribute("aria-label", "Edit section heading");
-  const p = document.createElement("p"); p.textContent = desc; p.contentEditable = "true"; p.setAttribute("aria-label", "Edit section description");
+  const h = document.createElement("strong"); h.textContent = override?.title || baseTitle;
+  const p = document.createElement("p"); p.textContent = override?.description ?? baseDesc;
+  h.contentEditable = String(Boolean(canManageShared));
+  p.contentEditable = String(Boolean(canManageShared));
+  if (canManageShared) {
+    h.setAttribute("aria-label", "Edit shared section heading");
+    p.setAttribute("aria-label", "Edit shared section description");
+  }
   const sm = document.createElement("div"); sm.className = "stock-sku"; sm.textContent = source;
   const actions = document.createElement("div"); actions.className = "stock-photo-actions";
-  const saveDetails = button("Save section details", () => {
-    try {
-      const key = "van-stock-pro-intruder-section-details-v2-" + owner.id;
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      saved[scope + ":" + card.dataset.itemKey] = { title: h.textContent.trim(), description: p.textContent.trim() };
-      localStorage.setItem(key, JSON.stringify(saved));
-      statusFor(card, "Your personal heading and description have been saved on this device.");
-    } catch (e) { statusFor(card, "Could not save section details on this device.", true); }
-  });
   const gallery = photoPicker("Add from gallery");
   const camera = photoPicker("Take photo", true);
-  actions.append(gallery.label, camera.label, saveDetails);
+  actions.append(gallery.label, camera.label);
+  if (canManageShared) {
+    actions.append(button("Save shared section", async () => {
+      try {
+        const title = h.textContent.trim(), description = p.textContent.trim();
+        if (!title) throw new Error("Enter a heading before saving.");
+        const result = await supabase.from("intruder_stock_shared_section_overrides").upsert({
+          workspace_id: workspaceId, item_key: key, scope, title, description,
+          is_removed: false, updated_by: owner.id, updated_at: new Date().toISOString()
+        }, { onConflict: "workspace_id,item_key" });
+        if (result.error) throw result.error;
+        statusFor(card, "Shared section saved for everyone in this workspace.");
+      } catch (e) { statusFor(card, e.message || "Could not save shared section.", true); }
+    }));
+    actions.append(button("Remove shared section", async () => {
+      if (!confirm("Remove this shared section for everyone in the workspace? Owners and admins can restore it later.")) return;
+      try {
+        const result = await supabase.from("intruder_stock_shared_section_overrides").upsert({
+          workspace_id: workspaceId, item_key: key, scope, title: h.textContent.trim() || baseTitle,
+          description: p.textContent.trim(), is_removed: true, updated_by: owner.id,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "workspace_id,item_key" });
+        if (result.error) throw result.error;
+        card.remove();
+        statusFor(fig.closest(".tabpanel"), "Shared section removed for this workspace. An owner or admin can restore it.");
+      } catch (e) { statusFor(card, e.message || "Could not remove shared section.", true); }
+    }));
+  }
   const grid = document.createElement("div"); grid.className = "stock-user-photo-grid";
   card.append(h, p, sm, actions, grid);
-  try {
-    const key = "van-stock-pro-intruder-section-details-v2-" + owner.id;
-    const saved = JSON.parse(localStorage.getItem(key) || "{}")[scope + ":" + card.dataset.itemKey];
-    if (saved) { if (typeof saved.title === "string") h.textContent = saved.title; if (typeof saved.description === "string") p.textContent = saved.description; }
-  } catch (e) { console.warn("Personal section details could not be loaded", e); }
   for (const picker of [gallery.input, camera.input]) picker.addEventListener("change", async () => {
     const files = [...(picker.files || [])]; picker.value = "";
     if (files.length) await upload(card, files);
   });
   return card;
+}
+function addSharedRestorePanel(tab, hiddenOverrides, owner, workspaceId) {
+  if (!hiddenOverrides.length) return;
+  const panel = document.createElement("div");
+  panel.className = "panel shared-section-restore";
+  const heading = document.createElement("h2"); heading.textContent = "Restore shared sections";
+  const note = document.createElement("p"); note.className = "small";
+  note.textContent = "Only workspace owners and admins can restore sections removed from the shared reference.";
+  panel.append(heading, note);
+  for (const item of hiddenOverrides) {
+    panel.append(button("Restore: " + item.title, async () => {
+      try {
+        const result = await supabase.from("intruder_stock_shared_section_overrides").upsert({
+          workspace_id: workspaceId, item_key: item.item_key, scope: item.scope,
+          title: item.title, description: item.description || "", is_removed: false,
+          updated_by: owner.id, updated_at: new Date().toISOString()
+        }, { onConflict: "workspace_id,item_key" });
+        if (result.error) throw result.error;
+        location.reload();
+      } catch (e) { statusFor(panel, e.message || "Could not restore section.", true); }
+    }));
+  }
+  tab.append(panel);
 }
 function makePrivateCard(section, owner) {
   const card = document.createElement("article");
@@ -251,16 +294,40 @@ function addPrivateSectionPanel(tab, owner) {
 }
 async function init() {
   const tabs = [...document.querySelectorAll(".tabpanel")];
-  for (const tab of tabs) {
-    const list = document.createElement("div"); list.className = "stock-item-list";
-    tab.querySelectorAll(".photo-grid").forEach(old => {
-      old.querySelectorAll("figure.photo-card").forEach(fig => list.append(makePhotoCard(fig, tab.id || "reference", u)));
-      old.replaceWith(list);
-    });
-  }
   try {
     const u = await user();
+    const membership = await supabase.from("workspace_members").select("workspace_id,role")
+      .eq("user_id", u.id).limit(1).maybeSingle();
+    if (membership.error) throw membership.error;
+    const workspaceId = membership.data?.workspace_id || null;
+    const canManageShared = Boolean(workspaceId && ["owner", "admin"].includes(membership.data.role));
+    let overrides = [];
+    if (workspaceId) {
+      const result = await supabase.from("intruder_stock_shared_section_overrides")
+        .select("workspace_id,item_key,scope,title,description,is_removed")
+        .eq("workspace_id", workspaceId);
+      if (result.error) throw result.error;
+      overrides = result.data || [];
+    }
+    const overrideMap = new Map(overrides.map(x => [x.item_key, x]));
     for (const tab of tabs) {
+      const hidden = [];
+      tab.querySelectorAll(".photo-grid").forEach(old => {
+        const list = document.createElement("div"); list.className = "stock-item-list";
+        old.querySelectorAll("figure.photo-card").forEach(fig => {
+          const cap = fig.querySelector("figcaption");
+          const baseTitle = cap?.querySelector("strong")?.textContent?.trim() || "Reference photograph";
+          const baseDesc = cap?.querySelector("span")?.textContent?.trim() || "";
+          const sku = (baseDesc.match(/Stock SKUs?:\s*([^.]*)/i) || [])[1];
+          const key = tab.id === "stock" ? slug(sku || baseTitle) : slug(tab.id + "-" + (sku || baseTitle));
+          const override = overrideMap.get(key);
+          if (override?.is_removed) { hidden.push(override); return; }
+          const card = makePhotoCard(fig, tab.id || "reference", u, workspaceId, canManageShared, override);
+          if (card) list.append(card);
+        });
+        old.replaceWith(list);
+      });
+      if (canManageShared) addSharedRestorePanel(tab, hidden, u, workspaceId);
       const privateList = addPrivateSectionPanel(tab, u);
       const q = await supabase.from(SECTION_TABLE).select("id,owner_user_id,scope,title,description,created_at")
         .eq("owner_user_id", u.id).eq("scope", tab.id).order("created_at", { ascending: true });
@@ -272,7 +339,7 @@ async function init() {
     for (const card of document.querySelectorAll(".stock-item-card:not(.private-section-card)")) await loadPhotos(card);
     document.querySelectorAll(".tabpanel").forEach(s => {
       const el = s.querySelector(".intruder-photo-status");
-      if (el) el.textContent = "Private photo storage ready. Your personal sections and photographs sync across signed-in devices.";
+      if (el) el.textContent = "Private photographs and sections are synced to your account. Shared sections are managed by workspace owners and admins.";
     });
   } catch (e) {
     document.querySelectorAll(".tabpanel").forEach(s => {
