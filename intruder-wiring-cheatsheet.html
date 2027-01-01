@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <meta name="description" content="Development-only intruder alarm wiring reference for Pyronix and Honeywell Galaxy panels.">
-<title>Intruder Alarm Wiring Cheat Sheet | Van Stock Pro</title>
+<title>Intruder Alarm Wiring &amp; Panel Cheat Sheets | Van Stock Pro</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#34445b;--text:#eef4ff;--muted:#aab8ca;--mint:#a4e6c1;--blue:#8db8ff;--amber:#f3c969;--red:#ff929c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#152641 0,#0b1220 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -45,13 +45,16 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <body>
 <main>
 <div class="top"><a class="back" href="./index.html">← Van Stock Pro</a><span class="pill">DEVELOPMENT · ENGINEER REFERENCE</span></div>
-<h1>Intruder Alarm Wiring Cheat Sheet</h1>
-<div class="tabs" role="group" aria-label="Manufacturer">
-<button class="tab" data-tab="pyronix" aria-pressed="true">Pyronix</button>
-<button class="tab" data-tab="galaxy" aria-pressed="false">Honeywell Galaxy</button>
-<button class="tab" data-tab="basics" aria-pressed="false">Common devices</button>
-</div>
-<section class="tabpanel" id="pyronix">
+<h1>Intruder Alarm Wiring &amp; Panel Cheat Sheets</h1>
+<nav class="tabs manufacturer-links" aria-label="Manufacturer cheat sheets">
+<a class="tab" href="./pyronix-install-assistant.html">Pyronix</a>
+<a class="tab" href="./intruder-alarm-guide/?brand=Honeywell">Honeywell Galaxy</a>
+<a class="tab" href="./orisec-es520-wiring.html">Orisec</a>
+<a class="tab" href="./intruder-alarm-guide/?brand=Texecom">Texecom</a>
+<a class="tab" href="./intruder-alarm-guide/?brand=Ajax%20Systems">Ajax</a>
+<button class="tab" data-tab="basics" aria-pressed="true">Common devices</button>
+</nav>
+<section class="tabpanel" id="pyronix" hidden>
 
 <div class="photo-grid">
 <figure class="photo-card"><a href="https://www.diynot.com/diy/attachments/received_2194275117554886-jpeg.160264/" target="_blank" rel="noopener"><img src="https://www.diynot.com/diy/attachments/received_2194275117554886-jpeg.160264/" alt="Real Pyronix Enforcer panel interior with PCB and wiring" loading="lazy"></a><figcaption><strong>Pyronix Enforcer — panel interior</strong><span data-edit-description="1">Real installation photo showing the enclosure, PCB, power section and connected wiring. Useful for recognising the layout before tracing terminals.</span></figcaption></figure>
@@ -85,7 +88,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 </div>
 
 </section>
-<section class="tabpanel" id="basics" hidden>
+<section class="tabpanel" id="basics">
 <div class="panel"><h2>Detector and resistor photographs</h2><p>Real detector terminal and resistor examples are included in the photo gallery. These generic photographs help identify components but do not establish a panel-specific wiring scheme.</p></div>
 
 <div class="photo-grid">
