@@ -365,11 +365,15 @@ async function loadSharedPhotos(card, workspaceId, owner) {
     caption.placeholder = "Shared caption — add #pyronix, #honeywell, #orisec, #texecom, #ajax or #common";
     caption.value = photo.caption || "";
     const tagMatch = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
-    tile.dataset.panelType = tagMatch ? (tagMatch[1].toLowerCase()==="galaxy"?"honeywell":tagMatch[1].toLowerCase()) : "common";
+    const captionText = caption.value.toLowerCase();
+    tile.dataset.panelType = tagMatch ? (tagMatch[1].toLowerCase()==="galaxy"?"honeywell":tagMatch[1].toLowerCase()) :
+      (/pyronix|enforcer/.test(captionText)?"pyronix":(/honeywell|galaxy|g\\s*2\\s*[- ]?\\s*20|g2[- ]?20/.test(captionText)?"honeywell":(/orisec/.test(captionText)?"orisec":(/texecom/.test(captionText)?"texecom":(/ajax/.test(captionText)?"ajax":"common")))));
     tile.hidden = tile.dataset.panelType !== (window.activeIntruderPhotoFilter || "common");
     caption.addEventListener("input", () => {
       const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
-      tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
+      const captionText = caption.value.toLowerCase();
+      tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) :
+        (/pyronix|enforcer/.test(captionText)?"pyronix":(/honeywell|galaxy|g\\s*2\\s*[- ]?\\s*20|g2[- ]?20/.test(captionText)?"honeywell":(/orisec/.test(captionText)?"orisec":(/texecom/.test(captionText)?"texecom":(/ajax/.test(captionText)?"ajax":"common")))));
       if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
     });
     const save = button("Save shared caption", async () => {
@@ -378,7 +382,9 @@ async function loadSharedPhotos(card, workspaceId, owner) {
           .eq("id", photo.id).eq("workspace_id", workspaceId);
         if (r.error) throw r.error;
         const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
-        tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
+        const captionText = caption.value.toLowerCase();
+        tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) :
+          (/pyronix|enforcer/.test(captionText)?"pyronix":(/honeywell|galaxy|g\\s*2\\s*[- ]?\\s*20|g2[- ]?20/.test(captionText)?"honeywell":(/orisec/.test(captionText)?"orisec":(/texecom/.test(captionText)?"texecom":(/ajax/.test(captionText)?"ajax":"common")))));
         if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
         statusFor(card, "Shared caption saved. Hashtag determines the manufacturer menu.");
       } catch (e) { statusFor(card, e.message || "Could not save shared caption.", true); }
