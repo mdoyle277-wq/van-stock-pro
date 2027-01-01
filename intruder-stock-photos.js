@@ -12,7 +12,7 @@ function statusFor(card,msg,bad=false){
 async function user(){const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user)throw new Error("Sign in to add and view your private photographs.");return data.user}
 function cardFor(fig,scope){
  const cap=fig.querySelector("figcaption"),title=cap?.querySelector("strong")?.textContent?.trim()||"Reference photograph",desc=cap?.querySelector("span")?.textContent?.trim()||"",source=cap?.querySelector("small")?.textContent?.trim()||"";
- const sku=(desc.match(/Stock SKUs?:\\s*([^.]*)/i)||[])[1],key=slug(scope+"-"+(sku||title));
+ const sku=(desc.match(/Stock SKUs?:\s*([^.]*)/i)||[])[1],key=slug(scope+"-"+(sku||title));
  const card=document.createElement("article");card.className="stock-item-card";card.dataset.itemKey=key;
  const h=document.createElement("strong");h.textContent=title;const p=document.createElement("p");p.textContent=desc;const sm=document.createElement("div");sm.className="stock-sku";sm.textContent=source;
  const actions=document.createElement("div");actions.className="stock-photo-actions";const label=document.createElement("label");label.textContent="Add photos";const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.multiple=true;label.append(input);actions.append(label);
