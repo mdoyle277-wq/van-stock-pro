@@ -108,7 +108,7 @@ function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override
       const files = [...(picker.files || [])]; picker.value = "";
       if (files.length) await uploadShared(card, files, workspaceId, owner);
     });
-    void loadSharedPhotos(card, workspaceId, owner);
+    void loadSharedPhotos(card, workspaceId, owner).catch(e => statusFor(card, "Shared photo loading failed: " + (e.message || "Unknown error"), true));
     if (isWorkspaceOwner) void migrateOwnerPhotosToShared(card, workspaceId, owner);
   } else {
     actions.replaceChildren();
