@@ -364,11 +364,11 @@ async function loadSharedPhotos(card, workspaceId, owner) {
     const caption = document.createElement("textarea"); caption.rows = 2; caption.maxLength = 500;
     caption.placeholder = "Shared caption — add #pyronix, #honeywell, #orisec, #texecom, #ajax or #common";
     caption.value = photo.caption || "";
-    const tagMatch = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+    const tagMatch = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
     tile.dataset.panelType = tagMatch ? (tagMatch[1].toLowerCase()==="galaxy"?"honeywell":tagMatch[1].toLowerCase()) : "common";
     tile.hidden = tile.dataset.panelType !== (window.activeIntruderPhotoFilter || "common");
     caption.addEventListener("input", () => {
-      const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+      const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
       tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
       if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
     });
@@ -377,7 +377,7 @@ async function loadSharedPhotos(card, workspaceId, owner) {
         const r = await supabase.from(SHARED_PHOTO_TABLE).update({ caption: caption.value.trim() })
           .eq("id", photo.id).eq("workspace_id", workspaceId);
         if (r.error) throw r.error;
-        const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+        const match = caption.value.match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\b/i);
         tile.dataset.panelType = match ? (match[1].toLowerCase()==="galaxy"?"honeywell":match[1].toLowerCase()) : "common";
         if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
         statusFor(card, "Shared caption saved. Hashtag determines the manufacturer menu.");
