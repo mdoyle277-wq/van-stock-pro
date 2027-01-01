@@ -30,7 +30,7 @@ const codeNotes=[
 ["Scantronic / Eaton","i-on / 9651 / other","Display varies by panel family","Confirm exact i-on or 9x5x model and keypad firmware; do not assume terminal layouts are interchangeable."],
 ["Texecom","Premier Elite / Premier / Veritas","Display varies by panel family","Confirm Premier Elite, Premier or Veritas model and keypad. Use the matching installer manual."],
 ];
-let activeBrand="All brands",activeModel="",view="brand",currentArticle=null;
+const requestedBrand=new URLSearchParams(location.search).get("brand");let activeBrand=brands.some(b=>b.name.toLowerCase()===String(requestedBrand||"").toLowerCase())?brands.find(b=>b.name.toLowerCase()===String(requestedBrand).toLowerCase()).name:"All brands",activeModel="",view="brand",currentArticle=null;
 const $=id=>document.getElementById(id);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderBrands(){const host=$("brands");host.innerHTML=brands.map(b=>'<button type="button" class="brand'+(activeBrand===b.name?' active':'')+'" data-brand="'+escapeHtml(b.name)+'" aria-pressed="'+(activeBrand===b.name?'true':'false')+'" aria-label="Open '+escapeHtml(b.name)+' troubleshooting"><strong>'+escapeHtml(b.name)+'</strong><span>'+escapeHtml(b.detail)+'</span></button>').join("");host.querySelectorAll("[data-brand]").forEach(button=>{button.addEventListener("click",()=>openBrand(button.dataset.brand))});}
