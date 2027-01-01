@@ -357,7 +357,7 @@ async function loadSharedPhotos(card, workspaceId, owner) {
   for (const photo of q.data) {
     const signed = await supabase.storage.from(SHARED_BUCKET).createSignedUrl(photo.storage_path, 3600);
     if (signed.error) throw signed.error;
-    const tile = document.createElement("div"); tile.className = "stock-user-photo";
+    const tile = document.createElement("div"); tile.className = "stock-user-photo shared-user-photo";
     const img = document.createElement("img"); img.src = signed.data.signedUrl;
     img.alt = photo.caption || photo.original_name; img.loading = "lazy"; img.title = "Tap to enlarge";
     img.addEventListener("click", () => window.open(img.src, "_blank", "noopener"));
@@ -396,6 +396,7 @@ async function loadSharedPhotos(card, workspaceId, owner) {
     });
     tile.append(img, caption, save, del); grid.append(tile);
   }
+  if (typeof window.applyIntruderPhotoFilter === "function") window.applyIntruderPhotoFilter();
 }
 function addPrivateSectionPanel(tab, owner) {
   const panel = document.createElement("div");
