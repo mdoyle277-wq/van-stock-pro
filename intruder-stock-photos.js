@@ -47,7 +47,7 @@ function photoPicker(labelText, capture = false) {
   label.append(input);
   return { label, input };
 }
-function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override) {
+function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override, isWorkspaceOwner) {
   const cap = fig.querySelector("figcaption");
   const baseTitle = cap?.querySelector("strong")?.textContent?.trim() || "Reference photograph";
   const baseDesc = cap?.querySelector("span")?.textContent?.trim() || "";
@@ -109,7 +109,7 @@ function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override
       if (files.length) await uploadShared(card, files, workspaceId, owner);
     });
     void loadSharedPhotos(card, workspaceId, owner);
-    void migrateOwnerPhotosToShared(card, workspaceId, owner);
+    if (isWorkspaceOwner) void migrateOwnerPhotosToShared(card, workspaceId, owner);
   } else {
     actions.replaceChildren();
     const note = document.createElement("p");
@@ -302,7 +302,7 @@ async function uploadShared(card, files, workspaceId, owner) {
 async function migrateOwnerPhotosToShared(card, workspaceId, owner) {
   // Move existing owner-uploaded photographs into the shared owner/admin
   // collection once, preserving their captions and leaving source files intact.
-  if (!workspaceId || owner.id !== "55b0c294-df3a-4d7c-baab-90c3d63133c6") return;
+  if (!workspaceId) return;
   try {
     const existing = await supabase.from(PHOTO_TABLE)
       .select("id,original_name,storage_path,caption")
@@ -456,7 +456,7 @@ async function init() {
           const key = tab.id === "stock" ? slug(sku || baseTitle) : slug(tab.id + "-" + (sku || baseTitle));
           const override = overrideMap.get(key);
           if (override?.is_removed) { hidden.push(override); return; }
-          const card = makePhotoCard(fig, tab.id || "reference", u, workspaceId, canManageShared, override);
+          const card = makePhotoCard(fig, tab.id || "reference", u, workspaceId, canManageShared, override, selectedMembership?.role === "owner");
           if (card) list.append(card);
         });
         old.replaceWith(list);
