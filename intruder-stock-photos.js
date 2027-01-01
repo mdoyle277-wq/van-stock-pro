@@ -98,31 +98,28 @@ function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override
       } catch (e) { statusFor(card, e.message || "Could not remove shared section.", true); }
     }));
   }
-  const grid = document.createElement("div"); grid.className = "stock-user-photo-grid";
+  const grid = document.createElement("div"); grid.className = "stock-user-photo-grid shared-user-photo-grid";
+  grid.dataset.sharedPhotos = "true";
   card.append(h, p, sm, actions, grid);
-  for (const picker of [gallery.input, camera.input]) picker.addEventListener("change", async () => {
-    const files = [...(picker.files || [])]; picker.value = "";
-    if (files.length) await upload(card, files);
-  });
-  // Shared reference photographs are visible only to workspace owners/admins.
-  // Keep the existing personal-photo controls and storage private to each user.
+  // Reuse the original photo buttons and caption area for the owner/admin
+  // shared library. Members cannot add or view these shared reference photos.
   if (canManageShared) {
-    const sharedHeading = document.createElement("h4");
-    sharedHeading.textContent = "Owner/admin shared photographs";
-    const sharedActions = document.createElement("div");
-    sharedActions.className = "stock-photo-actions";
-    const sharedGallery = photoPicker("Add shared photo");
-    const sharedCamera = photoPicker("Take shared photo", true);
-    sharedActions.append(sharedGallery.label, sharedCamera.label);
-    const sharedGrid = document.createElement("div");
-    sharedGrid.className = "stock-user-photo-grid shared-user-photo-grid";
-    sharedGrid.dataset.sharedPhotos = "true";
-    card.append(sharedHeading, sharedActions, sharedGrid);
-    for (const picker of [sharedGallery.input, sharedCamera.input]) picker.addEventListener("change", async () => {
+    for (const picker of [gallery.input, camera.input]) picker.addEventListener("change", async () => {
       const files = [...(picker.files || [])]; picker.value = "";
       if (files.length) await uploadShared(card, files, workspaceId, owner);
     });
     void loadSharedPhotos(card, workspaceId, owner);
+    void migrateOwnerPhotosToShared(card, workspaceId, owner);
+  } else {
+    actions.replaceChildren();
+    const note = document.createElement("p");
+    note.className = "small";
+    note.textContent = "Reference photographs are shared by workspace owners and admins.";
+    actions.append(note);
+    const noteGrid = document.createElement("div");
+    noteGrid.className = "stock-photo-empty";
+    noteGrid.textContent = "Shared photographs are available to workspace owners and admins only.";
+    grid.append(noteGrid);
   }
   return card;
 }
@@ -301,6 +298,48 @@ async function uploadShared(card, files, workspaceId, owner) {
     await loadSharedPhotos(card, workspaceId, owner);
     statusFor(card, "Shared photograph saved for workspace owners and admins.");
   } catch (e) { statusFor(card, e.message || "Shared photo upload failed.", true); }
+}
+async function migrateOwnerPhotosToShared(card, workspaceId, owner) {
+  // Move existing owner-uploaded photographs into the shared owner/admin
+  // collection once, preserving their captions and leaving source files intact.
+  if (!workspaceId || owner.id !== "55b0c294-df3a-4d7c-baab-90c3d63133c6") return;
+  try {
+    const existing = await supabase.from(PHOTO_TABLE)
+      .select("id,original_name,storage_path,caption")
+      .eq("owner_user_id", owner.id).eq("item_key", card.dataset.itemKey);
+    if (existing.error) throw existing.error;
+    if (!existing.data?.length) return;
+    const shared = await supabase.from(SHARED_PHOTO_TABLE)
+      .select("id,original_name").eq("workspace_id", workspaceId)
+      .eq("item_key", card.dataset.itemKey);
+    if (shared.error) throw shared.error;
+    const known = new Set((shared.data || []).map(x => x.original_name));
+    let moved = false;
+    for (const photo of existing.data) {
+      if (known.has(photo.original_name)) continue;
+      const download = await supabase.storage.from(BUCKET).download(photo.storage_path);
+      if (download.error) throw download.error;
+      const ext = (photo.storage_path.split(".").pop() || "jpg").toLowerCase();
+      const path = workspaceId + "/" + card.dataset.itemKey + "/" + crypto.randomUUID() + "." + ext;
+      const up = await supabase.storage.from(SHARED_BUCKET).upload(path, download.data, {
+        contentType: ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg",
+        upsert: false
+      });
+      if (up.error) throw up.error;
+      const insert = await supabase.from(SHARED_PHOTO_TABLE).insert({
+        workspace_id: workspaceId, uploaded_by: owner.id, item_key: card.dataset.itemKey,
+        original_name: photo.original_name, storage_path: path, caption: photo.caption || ""
+      });
+      if (insert.error) {
+        await supabase.storage.from(SHARED_BUCKET).remove([path]);
+        throw insert.error;
+      }
+      moved = true;
+    }
+    if (moved) await loadSharedPhotos(card, workspaceId, owner);
+  } catch (e) {
+    statusFor(card, "Could not transfer an existing owner photo to shared storage: " + (e.message || "Unknown error"), true);
+  }
 }
 async function loadSharedPhotos(card, workspaceId, owner) {
   const grid = card.querySelector(".shared-user-photo-grid");
