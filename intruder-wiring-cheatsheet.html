@@ -107,27 +107,40 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <script type="module" src="./intruder-stock-photos.js?v=20270101-shared-photos-v11"></script>
 <script>
 const photoCards=[...document.querySelectorAll(".photo-card")];
-const seenPhotoKeys=new Set();
-photoCards.forEach(card=>{
- const title=card.querySelector("figcaption strong")?.textContent.trim()||"";
- const img=card.querySelector("img");
- const key=title+"|"+(img?.getAttribute("src")||"");
- if(seenPhotoKeys.has(key)){card.hidden=true;return;}
- seenPhotoKeys.add(key);
- const lower=title.toLowerCase();
- card.dataset.panelType=lower.includes("pyronix")||lower.includes("enforcer")?"pyronix":(lower.includes("honeywell")||lower.includes("galaxy")?"honeywell":"common");
-});
-document.querySelectorAll(".tabpanel").forEach(section=>{section.hidden=section.id!=="pyronix";});
-function filterPhotoCards(type){
+let activePhotoFilter="common";
+function panelTag(value){
+ const match=String(value||"").match(/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i);
+ if(!match)return "common";
+ const tag=match[1].toLowerCase();
+ return tag==="galaxy"?"honeywell":tag;
+}
+function applyIntruderPhotoFilter(type=activePhotoFilter){
+ activePhotoFilter=type;
+ window.activeIntruderPhotoFilter=type;
  document.querySelectorAll("[data-photo-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.photoFilter===type)));
- photoCards.forEach(card=>{if(!card.hidden||card.dataset.panelType)card.hidden=card.dataset.panelType!==type;});
+ photoCards.forEach(card=>{
+  const description=card.querySelector("figcaption [data-edit-description]")?.textContent||"";
+  card.dataset.panelType=panelTag(description);
+  card.hidden=card.dataset.panelType!==type;
+ });
+ document.querySelectorAll(".shared-user-photo").forEach(tile=>{tile.hidden=tile.dataset.panelType!==type;});
  const status=document.getElementById("photoFilterStatus");
  const labels={pyronix:"Pyronix panel wiring photographs",honeywell:"Honeywell Galaxy wiring photographs",common:"Common device wiring photographs",orisec:"Orisec wiring photographs",texecom:"Texecom wiring photographs",ajax:"Ajax wiring photographs"};
- const visible=photoCards.filter(card=>!card.hidden).length;
- status.textContent=visible?("Showing "+visible+" "+labels[type]+"."):"No "+labels[type]+" have been added yet.";
+ const visible=photoCards.filter(card=>!card.hidden).length+[...document.querySelectorAll(".shared-user-photo")].filter(card=>!card.hidden).length;
+ if(status)status.textContent=visible?("Showing "+visible+" "+labels[type]+". Add #"+type+" to a photo caption to file it here."):"No "+labels[type]+" have been added yet. Add #"+type+" to the photo caption to file it here.";
 }
-document.querySelectorAll("[data-photo-filter]").forEach(button=>button.addEventListener("click",()=>filterPhotoCards(button.dataset.photoFilter)));
-filterPhotoCards("common");
+window.applyIntruderPhotoFilter=applyIntruderPhotoFilter;
+photoCards.forEach(card=>{
+ const description=card.querySelector("figcaption [data-edit-description]");
+ if(!description)return;
+ const title=card.querySelector("figcaption strong")?.textContent.toLowerCase()||"";
+ if(!/#(pyronix|honeywell|galaxy|orisec|texecom|ajax|common)\\b/i.test(description.textContent)){
+  const tag=title.includes("pyronix")||title.includes("enforcer")?"pyronix":title.includes("honeywell")||title.includes("galaxy")?"honeywell":"common";
+  description.textContent="#"+tag+" "+description.textContent;
+ }
+});
+document.querySelectorAll("[data-photo-filter]").forEach(button=>button.addEventListener("click",()=>applyIntruderPhotoFilter(button.dataset.photoFilter)));
+applyIntruderPhotoFilter("common");
 
 const descriptionNodes=[...document.querySelectorAll(".photo-card figcaption [data-edit-description]")];
 const descriptionKey="van-stock-pro-intruder-photo-descriptions-v1";
