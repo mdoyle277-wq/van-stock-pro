@@ -47,7 +47,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <div class="top"><a class="back" href="./index.html">← Van Stock Pro</a><span class="pill">DEVELOPMENT · ENGINEER REFERENCE</span></div>
 <h1>Intruder Alarm Wiring Cheat Sheet</h1>
 <div class="sub">Pyronix and Honeywell Galaxy · common field wiring diagrams · panel-specific resistor references</div>
-<div class="description-editor panel" id="descriptionEditor"><strong>Section descriptions</strong><p class="small">Edit the photo descriptions and save your changes on this device.</p><div class="stock-photo-actions"><button type="button" id="editDescriptions">Edit descriptions</button><button type="button" id="saveDescriptions" hidden>Save descriptions</button><button type="button" id="cancelDescriptions" hidden>Cancel</button></div><span id="descriptionSaveStatus" class="small" role="status"></span></div>
+<div class="description-editor panel" id="descriptionEditor"><strong>Section descriptions</strong><p class="small">Tap any photo description below to edit it, then select Save descriptions.</p><div class="stock-photo-actions"><button type="button" id="saveDescriptions">Save descriptions</button><button type="button" id="cancelDescriptions">Undo unsaved edits</button></div><span id="descriptionSaveStatus" class="small" role="status"></span></div>
 <div class="panel warning"><strong>Development reference — verify before connecting.</strong><p>This is a quick-reference aid, not a substitute for the exact panel, detector or sounder installation manual. Confirm the panel model, PCB revision, firmware, programmed wiring mode and resistor selection before wiring or testing. Never assume resistor values are interchangeable between Pyronix generations or Galaxy families. Isolate supplies where required and follow safe working procedures.</p></div>
 <div class="tabs" role="group" aria-label="Manufacturer">
 <button class="tab" data-tab="pyronix" aria-pressed="true">Pyronix</button>
@@ -139,7 +139,6 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
 }));
 
 const descriptionNodes=[...document.querySelectorAll(".photo-card figcaption [data-edit-description]")];
-const editButton=document.getElementById("editDescriptions");
 const saveButton=document.getElementById("saveDescriptions");
 const cancelButton=document.getElementById("cancelDescriptions");
 const saveStatus=document.getElementById("descriptionSaveStatus");
@@ -153,24 +152,21 @@ function loadDescriptions(){
 }
 function setDescriptionEditing(enabled){
  descriptionNodes.forEach(node=>node.contentEditable=String(enabled));
- editButton.hidden=enabled;saveButton.hidden=!enabled;cancelButton.hidden=!enabled;
- saveStatus.textContent=enabled?"Tap a description to change its wording.":"";
 }
-editButton.addEventListener("click",()=>{
- originalDescriptions=descriptionNodes.map(node=>node.textContent);
- setDescriptionEditing(true);
-});
+descriptionNodes.forEach(node=>node.contentEditable="true");
+originalDescriptions=descriptionNodes.map(node=>node.textContent);
 saveButton.addEventListener("click",()=>{
  const saved={};
  descriptionNodes.forEach(node=>saved[node.dataset.editDescription]=node.textContent.trim());
- try{localStorage.setItem(descriptionKey,JSON.stringify(saved));setDescriptionEditing(false);saveStatus.textContent="Descriptions saved on this device.";}
+ try{localStorage.setItem(descriptionKey,JSON.stringify(saved));setDescriptionEditing(true);originalDescriptions=descriptionNodes.map(node=>node.textContent);saveStatus.textContent="Descriptions saved on this device.";}
  catch(error){saveStatus.textContent="Could not save on this device. Check available browser storage.";}
 });
 cancelButton.addEventListener("click",()=>{
  descriptionNodes.forEach((node,index)=>node.textContent=originalDescriptions[index]??node.textContent);
- setDescriptionEditing(false);
+ setDescriptionEditing(true);
 });
 loadDescriptions();
+originalDescriptions=descriptionNodes.map(node=>node.textContent);
 
 </script>
 </body></html>
