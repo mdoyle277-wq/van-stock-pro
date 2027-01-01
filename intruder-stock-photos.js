@@ -5,6 +5,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 const BUCKET = "intruder-stock-photos";
+const SHARED_BUCKET = "intruder-stock-shared-photos";
+const SHARED_PHOTO_TABLE = "intruder_stock_shared_photos";
 const PHOTO_TABLE = "intruder_stock_item_photos";
 const SECTION_TABLE = "intruder_stock_custom_sections";
 const slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
@@ -102,6 +104,26 @@ function makePhotoCard(fig, scope, owner, workspaceId, canManageShared, override
     const files = [...(picker.files || [])]; picker.value = "";
     if (files.length) await upload(card, files);
   });
+  // Shared reference photographs are visible only to workspace owners/admins.
+  // Keep the existing personal-photo controls and storage private to each user.
+  if (canManageShared) {
+    const sharedHeading = document.createElement("h4");
+    sharedHeading.textContent = "Owner/admin shared photographs";
+    const sharedActions = document.createElement("div");
+    sharedActions.className = "stock-photo-actions";
+    const sharedGallery = photoPicker("Add shared photo");
+    const sharedCamera = photoPicker("Take shared photo", true);
+    sharedActions.append(sharedGallery.label, sharedCamera.label);
+    const sharedGrid = document.createElement("div");
+    sharedGrid.className = "stock-user-photo-grid shared-user-photo-grid";
+    sharedGrid.dataset.sharedPhotos = "true";
+    card.append(sharedHeading, sharedActions, sharedGrid);
+    for (const picker of [sharedGallery.input, sharedCamera.input]) picker.addEventListener("change", async () => {
+      const files = [...(picker.files || [])]; picker.value = "";
+      if (files.length) await uploadShared(card, files, workspaceId, owner);
+    });
+    void loadSharedPhotos(card, workspaceId, owner);
+  }
   return card;
 }
 function addSharedRestorePanel(tab, hiddenOverrides, owner, workspaceId) {
@@ -257,6 +279,71 @@ async function loadPhotos(card) {
       } catch (e) { statusFor(card, e.message || "Could not delete picture.", true); }
     });
     tile.append(img, caption, save, replace.label, del); grid.append(tile);
+  }
+}
+async function uploadShared(card, files, workspaceId, owner) {
+  try {
+    if (!workspaceId) throw new Error("No shared workspace is selected.");
+    for (const f of files) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) throw new Error("Use JPG, PNG or WEBP pictures.");
+      if (f.size > 5242880) throw new Error(f.name + " is over the 5 MB limit.");
+      const caption = prompt("Add a shared caption for " + f.name + ":", "") ?? "";
+      const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
+      const path = workspaceId + "/" + card.dataset.itemKey + "/" + crypto.randomUUID() + "." + ext;
+      const up = await supabase.storage.from(SHARED_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
+      if (up.error) throw up.error;
+      const ins = await supabase.from(SHARED_PHOTO_TABLE).insert({
+        workspace_id: workspaceId, uploaded_by: owner.id, item_key: card.dataset.itemKey,
+        original_name: f.name, storage_path: path, caption: caption.trim()
+      });
+      if (ins.error) { await supabase.storage.from(SHARED_BUCKET).remove([path]); throw ins.error; }
+    }
+    await loadSharedPhotos(card, workspaceId, owner);
+    statusFor(card, "Shared photograph saved for workspace owners and admins.");
+  } catch (e) { statusFor(card, e.message || "Shared photo upload failed.", true); }
+}
+async function loadSharedPhotos(card, workspaceId, owner) {
+  const grid = card.querySelector(".shared-user-photo-grid");
+  if (!grid) return;
+  grid.replaceChildren();
+  const q = await supabase.from(SHARED_PHOTO_TABLE)
+    .select("id,original_name,storage_path,caption,created_at")
+    .eq("workspace_id", workspaceId).eq("item_key", card.dataset.itemKey)
+    .order("created_at", { ascending: true });
+  if (q.error) throw q.error;
+  if (!q.data?.length) {
+    const empty = document.createElement("div"); empty.className = "stock-photo-empty";
+    empty.textContent = "No owner/admin shared photographs added yet."; grid.append(empty); return;
+  }
+  for (const photo of q.data) {
+    const signed = await supabase.storage.from(SHARED_BUCKET).createSignedUrl(photo.storage_path, 3600);
+    if (signed.error) throw signed.error;
+    const tile = document.createElement("div"); tile.className = "stock-user-photo";
+    const img = document.createElement("img"); img.src = signed.data.signedUrl;
+    img.alt = photo.caption || photo.original_name; img.loading = "lazy"; img.title = "Tap to enlarge";
+    img.addEventListener("click", () => window.open(img.src, "_blank", "noopener"));
+    const caption = document.createElement("textarea"); caption.rows = 2; caption.maxLength = 500;
+    caption.placeholder = "Shared caption"; caption.value = photo.caption || "";
+    const save = button("Save shared caption", async () => {
+      try {
+        const r = await supabase.from(SHARED_PHOTO_TABLE).update({ caption: caption.value.trim() })
+          .eq("id", photo.id).eq("workspace_id", workspaceId);
+        if (r.error) throw r.error;
+        statusFor(card, "Shared caption saved for owners and admins.");
+      } catch (e) { statusFor(card, e.message || "Could not save shared caption.", true); }
+    });
+    const del = button("Delete shared picture", async () => {
+      if (!confirm("Delete this shared picture for the workspace owner and admins?")) return;
+      try {
+        const row = await supabase.from(SHARED_PHOTO_TABLE).delete().eq("id", photo.id).eq("workspace_id", workspaceId);
+        if (row.error) throw row.error;
+        const rm = await supabase.storage.from(SHARED_BUCKET).remove([photo.storage_path]);
+        if (rm.error) throw rm.error;
+        await loadSharedPhotos(card, workspaceId, owner);
+        statusFor(card, "Shared picture deleted.");
+      } catch (e) { statusFor(card, e.message || "Could not delete shared picture.", true); }
+    });
+    tile.append(img, caption, save, del); grid.append(tile);
   }
 }
 function addPrivateSectionPanel(tab, owner) {
