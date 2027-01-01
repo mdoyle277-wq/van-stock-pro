@@ -45,7 +45,7 @@ function photoPicker(labelText, capture = false) {
   label.append(input);
   return { label, input };
 }
-function makePhotoCard(fig, scope) {
+function makePhotoCard(fig, scope, owner) {
   const cap = fig.querySelector("figcaption");
   const title = cap?.querySelector("strong")?.textContent?.trim() || "Reference photograph";
   const desc = cap?.querySelector("span")?.textContent?.trim() || "";
@@ -55,15 +55,29 @@ function makePhotoCard(fig, scope) {
   const card = document.createElement("article");
   card.className = "stock-item-card";
   card.dataset.itemKey = key;
-  const h = document.createElement("strong"); h.textContent = title;
-  const p = document.createElement("p"); p.textContent = desc;
+  const h = document.createElement("strong"); h.textContent = title; h.contentEditable = "true"; h.setAttribute("aria-label", "Edit section heading");
+  const p = document.createElement("p"); p.textContent = desc; p.contentEditable = "true"; p.setAttribute("aria-label", "Edit section description");
   const sm = document.createElement("div"); sm.className = "stock-sku"; sm.textContent = source;
   const actions = document.createElement("div"); actions.className = "stock-photo-actions";
+  const saveDetails = button("Save section details", () => {
+    try {
+      const key = "van-stock-pro-intruder-section-details-v2-" + owner.id;
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      saved[scope + ":" + card.dataset.itemKey] = { title: h.textContent.trim(), description: p.textContent.trim() };
+      localStorage.setItem(key, JSON.stringify(saved));
+      statusFor(card, "Your personal heading and description have been saved on this device.");
+    } catch (e) { statusFor(card, "Could not save section details on this device.", true); }
+  });
   const gallery = photoPicker("Add from gallery");
   const camera = photoPicker("Take photo", true);
-  actions.append(gallery.label, camera.label);
+  actions.append(gallery.label, camera.label, saveDetails);
   const grid = document.createElement("div"); grid.className = "stock-user-photo-grid";
   card.append(h, p, sm, actions, grid);
+  try {
+    const key = "van-stock-pro-intruder-section-details-v2-" + owner.id;
+    const saved = JSON.parse(localStorage.getItem(key) || "{}")[scope + ":" + card.dataset.itemKey];
+    if (saved) { if (typeof saved.title === "string") h.textContent = saved.title; if (typeof saved.description === "string") p.textContent = saved.description; }
+  } catch (e) { console.warn("Personal section details could not be loaded", e); }
   for (const picker of [gallery.input, camera.input]) picker.addEventListener("change", async () => {
     const files = [...(picker.files || [])]; picker.value = "";
     if (files.length) await upload(card, files);
@@ -240,7 +254,7 @@ async function init() {
   for (const tab of tabs) {
     const list = document.createElement("div"); list.className = "stock-item-list";
     tab.querySelectorAll(".photo-grid").forEach(old => {
-      old.querySelectorAll("figure.photo-card").forEach(fig => list.append(makePhotoCard(fig, tab.id || "reference")));
+      old.querySelectorAll("figure.photo-card").forEach(fig => list.append(makePhotoCard(fig, tab.id || "reference", u)));
       old.replaceWith(list);
     });
   }
