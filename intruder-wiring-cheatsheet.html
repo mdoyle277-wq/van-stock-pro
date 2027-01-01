@@ -38,9 +38,7 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 .stock-user-photo button{width:100%;margin-top:5px;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:7px;padding:6px;font-size:11px}
 .stock-user-photo textarea{width:100%;margin-top:6px;min-height:54px;resize:vertical;background:#101b2b;color:var(--text);border:1px solid #40536d;border-radius:7px;padding:7px;font:12px/1.4 system-ui}.stock-user-photo label{display:block;width:100%;margin-top:5px;text-align:center;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:7px;padding:7px;font-size:11px;font-weight:700;cursor:pointer}.stock-user-photo label input{display:none}.intruder-photo-status{margin:10px 0}
 .stock-photo-empty{font-size:12px;color:#8497af}.private-section-manager input,.private-section-manager textarea{width:100%;min-width:0;flex:1 1 220px;background:#0b1625;color:var(--text);border:1px solid #40536d;border-radius:9px;padding:10px;font:13px/1.4 system-ui}.private-section-manager textarea{resize:vertical;min-height:54px}.private-section-manager .stock-photo-actions{align-items:stretch}
-.description-editor{display:grid;gap:8px}.description-editor button{background:#26364d;color:#fff;border:1px solid #40536d;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer}
 .photo-card [data-edit-description][contenteditable="true"]{outline:2px solid #8db8ff;border-radius:6px;padding:5px;background:#17263a;color:#eef4ff;min-height:38px}
-@media print{.description-editor{display:none!important}}
 .stock-item-list{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}.stock-item-card{background:#101b2b;border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:8px}.stock-item-card strong{font-size:15px}.stock-item-card p{margin:0;color:var(--muted);font-size:13px}.stock-item-card .stock-sku{font-size:11px;color:#9fb2c9}.stock-photo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.stock-photo-actions label{display:inline-flex;align-items:center;justify-content:center;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:9px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer}.stock-photo-actions input{display:none}.stock-user-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}.stock-user-photo{border:1px solid #34445b;border-radius:9px;padding:5px;background:#081321;min-width:0}.stock-user-photo img{width:100%;height:100px;object-fit:cover;border-radius:6px;cursor:zoom-in}.stock-user-photo button{width:100%;margin-top:5px;background:#26364d;color:#fff;border:1px solid #40536d;border-radius:7px;padding:6px;font-size:11px}.stock-photo-empty{font-size:12px;color:#8497af}
 </style>
 </head>
@@ -48,9 +46,6 @@ ul{padding-left:20px}li{margin:5px 0}.ref a{color:var(--blue);overflow-wrap:anyw
 <main>
 <div class="top"><a class="back" href="./index.html">← Van Stock Pro</a><span class="pill">DEVELOPMENT · ENGINEER REFERENCE</span></div>
 <h1>Intruder Alarm Wiring Cheat Sheet</h1>
-<div class="sub">Pyronix and Honeywell Galaxy · common field wiring diagrams · panel-specific resistor references</div>
-<div class="description-editor panel" id="descriptionEditor"><strong>Section descriptions</strong><p class="small">Tap any photo description below to edit it, then select Save descriptions.</p><div class="stock-photo-actions"><button type="button" id="saveDescriptions">Save descriptions</button><button type="button" id="cancelDescriptions">Undo unsaved edits</button></div><span id="descriptionSaveStatus" class="small" role="status"></span></div>
-<div class="panel warning"><strong>Development reference — verify before connecting.</strong><p>This is a quick-reference aid, not a substitute for the exact panel, detector or sounder installation manual. Confirm the panel model, PCB revision, firmware, programmed wiring mode and resistor selection before wiring or testing. Never assume resistor values are interchangeable between Pyronix generations or Galaxy families. Isolate supplies where required and follow safe working procedures.</p></div>
 <div class="tabs" role="group" aria-label="Manufacturer">
 <button class="tab" data-tab="pyronix" aria-pressed="true">Pyronix</button>
 <button class="tab" data-tab="galaxy" aria-pressed="false">Honeywell Galaxy</button>
@@ -141,34 +136,23 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
 }));
 
 const descriptionNodes=[...document.querySelectorAll(".photo-card figcaption [data-edit-description]")];
-const saveButton=document.getElementById("saveDescriptions");
-const cancelButton=document.getElementById("cancelDescriptions");
-const saveStatus=document.getElementById("descriptionSaveStatus");
 const descriptionKey="van-stock-pro-intruder-photo-descriptions-v1";
-let originalDescriptions=[];
 function loadDescriptions(){
  try{
   const saved=JSON.parse(localStorage.getItem(descriptionKey)||"{}");
   descriptionNodes.forEach(node=>{if(typeof saved[node.dataset.editDescription]==="string")node.textContent=saved[node.dataset.editDescription];});
  }catch(error){console.warn("Saved descriptions could not be loaded",error);}
 }
-function setDescriptionEditing(enabled){
- descriptionNodes.forEach(node=>node.contentEditable=String(enabled));
-}
-descriptionNodes.forEach(node=>node.contentEditable="true");
-originalDescriptions=descriptionNodes.map(node=>node.textContent);
-saveButton.addEventListener("click",()=>{
- const saved={};
- descriptionNodes.forEach(node=>saved[node.dataset.editDescription]=node.textContent.trim());
- try{localStorage.setItem(descriptionKey,JSON.stringify(saved));setDescriptionEditing(true);originalDescriptions=descriptionNodes.map(node=>node.textContent);saveStatus.textContent="Descriptions saved on this device.";}
- catch(error){saveStatus.textContent="Could not save on this device. Check available browser storage.";}
-});
-cancelButton.addEventListener("click",()=>{
- descriptionNodes.forEach((node,index)=>node.textContent=originalDescriptions[index]??node.textContent);
- setDescriptionEditing(true);
+descriptionNodes.forEach(node=>{
+ node.contentEditable="true";
+ node.addEventListener("input",()=>{
+  const saved={};
+  descriptionNodes.forEach(item=>saved[item.dataset.editDescription]=item.textContent.trim());
+  try{localStorage.setItem(descriptionKey,JSON.stringify(saved));}
+  catch(error){console.warn("Descriptions could not be saved on this device",error);}
+ });
 });
 loadDescriptions();
-originalDescriptions=descriptionNodes.map(node=>node.textContent);
 
 </script>
 </body></html>
