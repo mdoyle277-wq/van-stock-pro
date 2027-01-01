@@ -15,9 +15,9 @@ function cardFor(fig,scope){
  const sku=(desc.match(/Stock SKUs?:\s*([^.]*)/i)||[])[1],key=scope==="stock"?slug(sku||title):slug(scope+"-"+(sku||title));
  const card=document.createElement("article");card.className="stock-item-card";card.dataset.itemKey=key;
  const h=document.createElement("strong");h.textContent=title;const p=document.createElement("p");p.textContent=desc;const sm=document.createElement("div");sm.className="stock-sku";sm.textContent=source;
- const actions=document.createElement("div");actions.className="stock-photo-actions";const label=document.createElement("label");label.textContent="Add photos";const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.multiple=true;label.append(input);actions.append(label);
+ const actions=document.createElement("div");actions.className="stock-photo-actions";const label=document.createElement("label");label.textContent="Add from gallery";const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.multiple=true;label.append(input);const cameraLabel=document.createElement("label");cameraLabel.textContent="Take photo";const cameraInput=document.createElement("input");cameraInput.type="file";cameraInput.accept="image/jpeg,image/png,image/webp";cameraInput.capture="environment";cameraLabel.append(cameraInput);actions.append(label,cameraLabel);
  const grid=document.createElement("div");grid.className="stock-user-photo-grid";card.append(h,p,sm,actions,grid);
- input.addEventListener("change",async()=>{const files=[...(input.files||[])];input.value="";if(files.length)await upload(card,files)});return card;
+ for(const picker of [input,cameraInput])picker.addEventListener("change",async()=>{const files=[...(picker.files||[])];picker.value="";if(files.length)await upload(card,files)});return card;
 }
 async function upload(card,files){
  try{
