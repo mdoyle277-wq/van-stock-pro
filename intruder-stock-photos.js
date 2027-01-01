@@ -296,11 +296,19 @@ async function init() {
   const tabs = [...document.querySelectorAll(".tabpanel")];
   try {
     const u = await user();
+    // A user can belong to more than one workspace (for example, their own
+    // personal workspace and the shared Van Stock Pro workspace). Do not use
+    // an unordered limit(1), which can make two teammates read/write different
+    // workspace copies of the shared sections. Prefer an admin membership,
+    // then an owner membership, then a regular member membership.
     const membership = await supabase.from("workspace_members").select("workspace_id,role")
-      .eq("user_id", u.id).limit(1).maybeSingle();
+      .eq("user_id", u.id);
     if (membership.error) throw membership.error;
-    const workspaceId = membership.data?.workspace_id || null;
-    const canManageShared = Boolean(workspaceId && ["owner", "admin"].includes(membership.data.role));
+    const rolePriority = role => role === "admin" ? 0 : role === "owner" ? 1 : 2;
+    const selectedMembership = (membership.data || []).slice()
+      .sort((a, b) => rolePriority(a.role) - rolePriority(b.role))[0] || null;
+    const workspaceId = selectedMembership?.workspace_id || null;
+    const canManageShared = Boolean(workspaceId && ["owner", "admin"].includes(selectedMembership.role));
     let overrides = [];
     if (workspaceId) {
       const result = await supabase.from("intruder_stock_shared_section_overrides")
