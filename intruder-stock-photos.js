@@ -470,7 +470,7 @@ async function init() {
         const card = makePrivateCard(section, u); privateList.append(card); await loadPhotos(card);
       }
     }
-    for (const card of document.querySelectorAll(".stock-item-card:not(.private-section-card)")) await loadPhotos(card);
+    // Default reference cards use the shared owner/admin gallery above. Do not run the private-photo loader on them: it targets the same photo grid and would clear the shared photographs just loaded. Private sections are loaded individually when they are created or rendered.
     document.querySelectorAll(".tabpanel").forEach(s => {
       const el = s.querySelector(".intruder-photo-status");
       if (el) el.textContent = "Private photographs and sections are synced to your account. Shared sections are managed by workspace owners and admins.";
